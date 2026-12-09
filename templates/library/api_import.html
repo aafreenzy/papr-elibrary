@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Import Books via Open Library{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="dl-card p-4 mb-4">
+            <h1 class="h4 fw-bold mb-1">Import Book Metadata (Open Library API)</h1>
+            <p class="text-muted small mb-3">Search Open Library by title, author, or ISBN and save selected records into the library database.</p>
+
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-7">
+                    <label class="form-label small fw-semibold">Search Query</label>
+                    {{ form.query }}
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Search By</label>
+                    {{ form.search_type }}
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-dl-primary">Search</button>
+                </div>
+            </form>
+
+            {% if api_error %}
+                <div class="alert alert-warning mt-3 mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>{{ api_error }}
+                    <div class="small mt-1">Previously imported books remain fully accessible in <a href="{% url 'library:explore' %}">Explore Books</a>.</div>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if results %}
+            <div class="d-flex justify-content-between align-items-center mb-2 small text-muted">
+                <span>Found ~{{ num_found }} results {% if cached %}(served from cache){% endif %}</span>
+                <span>Page {{ page }}</span>
+            </div>
+            <div class="row g-3">
+                {% for item in results %}
+                    <div class="col-md-6">
+                        <div class="dl-card p-3 h-100 d-flex flex-column">
+                            <div class="d-flex gap-3 mb-2">
+                                {% if item.cover_image_url %}
+                                    <img src="{{ item.cover_image_url }}" alt="{{ item.title }}" class="rounded border" style="width: 64px; height: 92px; object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded bg-light border d-flex align-items-center justify-content-center" style="width: 64px; height: 92px;">
+                                        <i class="bi bi-book text-muted"></i>
+                                    </div>
+                                {% endif %}
+                                <div>
+                                    <h2 class="h6 fw-bold mb-1">{{ item.title|truncatechars:60 }}</h2>
+                                    <div class="small text-muted">{{ item.authors|join:", "|default:"Unknown Author" }}</div>
+                                    <div class="small text-muted">
+                                        {% if item.publication_year %}{{ item.publication_year }}{% endif %}
+                                        {% if item.isbn %} &middot; ISBN {{ item.isbn }}{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            <form method="post" class="mt-auto">
+                                {% csrf_token %}
+                                <input type="hidden" name="provider" value="{{ item.provider }}">
+                                <input type="hidden" name="external_id" value="{{ item.external_id }}">
+                                <input type="hidden" name="title" value="{{ item.title }}">
+                                <input type="hidden" name="authors" value="{{ item.authors|join:'|' }}">
+                                <input type="hidden" name="isbn" value="{{ item.isbn }}">
+                                <input type="hidden" name="publisher" value="{{ item.publisher }}">
+                                <input type="hidden" name="publication_year" value="{{ item.publication_year|default:'' }}">
+                                <input type="hidden" name="language" value="{{ item.language }}">
+                                <input type="hidden" name="categories" value="{{ item.categories|join:'|' }}">
+                                <input type="hidden" name="cover_image_url" value="{{ item.cover_image_url }}">
+                                <input type="hidden" name="external_reading_url" value="{{ item.external_reading_url }}">
+                                <button type="submit" class="btn btn-dl-teal btn-sm w-100">
+                                    <i class="bi bi-plus-lg me-1"></i>Import into Database
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% elif form.is_bound and not api_error %}
+            <div class="dl-card p-4 text-center text-muted">No books returned from Open Library for that query.</div>
+        {% endif %}
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dl-card p-4">
+            <h2 class="h6 fw-bold mb-3">Recent API Import Logs</h2>
+            {% for log in recent_logs %}
+                <div class="border-bottom pb-2 mb-2 small">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ log.external_identifier|truncatechars:28 }}</strong>
+                        <span class="badge {% if log.status == 'success' %}bg-success{% elif log.status == 'duplicate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ log.status }}</span>
+                    </div>
+                    <div class="text-muted" style="font-size: 0.75rem;">{{ log.imported_at|date:"M d, H:i" }}</div>
+                </div>
+            {% empty %}
+                <p class="small text-muted mb-0">No import attempts recorded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

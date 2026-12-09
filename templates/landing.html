@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+        <div>
+            <h1 class="display-5 fw-bold mb-1">Find your next favourite.</h1>
+            <p class="lead mb-0" style="color: var(--dl-muted);">A library that understands what you love to read.</p>
+        </div>
+        <form method="get" action="{% url 'library:explore' %}" class="d-flex gap-2" style="min-width: 280px;">
+            <input type="text" name="q" class="form-control" placeholder="Search title, author, ISBN...">
+            <button type="submit" class="btn btn-dl-primary px-3"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+
+    <div class="dl-hero p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <h2 class="h2 fw-bold mb-2">Your next chapter starts here.</h2>
+                <p class="mb-4 opacity-75">Discover books picked around your interests, save personal collections, and track every page.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'library:explore' %}" class="btn btn-dl-primary px-4 py-2">Explore books</a>
+                    <a href="{% url 'recommendations:for_you' %}" class="btn btn-outline-light px-4 py-2">
+                        <i class="bi bi-stars me-1"></i>{% if user.is_authenticated %}Recommended for you{% else %}Instant Taste Matcher{% endif %}
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:profile' %}" class="btn btn-light px-4 py-2 text-dark fw-semibold">
+                            <i class="bi bi-person-badge me-1"></i>My Profile
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:register' %}" class="btn btn-light px-4 py-2 text-dark fw-semibold">Join free</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if categories %}
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0">Browse by genre</h2>
+        <a href="{% url 'library:explore' %}" class="small text-decoration-none fw-medium">View all &rarr;</a>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        {% for cat in categories %}
+            <a href="{% url 'library:explore' %}?category={{ cat.slug }}" class="btn btn-sm dl-badge-category px-3 py-2 text-decoration-none">
+                {{ cat.category_name }} <span class="opacity-75">({{ cat.book_count }})</span>
+            </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 fw-bold mb-0">{% if user.is_authenticated %}Recommended for you{% else %}Curated highlights{% endif %}</h2>
+        <a href="{% if user.is_authenticated %}{% url 'recommendations:for_you' %}{% else %}{% url 'library:explore' %}{% endif %}" class="small text-decoration-none fw-medium">See more &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+        {% for book in featured_books %}
+            <div class="col-sm-6 col-lg-3">
+                <a href="{% url 'library:book_detail' book.book_id %}" class="text-decoration-none text-reset d-block h-100">
+                    <div class="dl-book-card d-flex flex-column h-100">
+                        <div class="dl-cover-box">
+                            {% if book.display_cover %}
+                                <img src="{{ book.display_cover }}" alt="{{ book.title }}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <div class="dl-cover-placeholder" style="display:none;">
+                                    <i class="bi bi-book fs-1 mb-2"></i>
+                                    <span class="small fw-semibold">{{ book.title|truncatechars:40 }}</span>
+                                </div>
+                            {% else %}
+                                <div class="dl-cover-placeholder">
+                                    <i class="bi bi-book fs-1 mb-2"></i>
+                                    <span class="small fw-semibold">{{ book.title|truncatechars:40 }}</span>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="p-3 d-flex flex-column flex-grow-1">
+                            <h3 class="h6 fw-bold mb-1">{{ book.title|truncatechars:48 }}</h3>
+                            <p class="small mb-2" style="color: var(--dl-muted);">
+                                {% for author in book.authors.all %}{{ author.author_name }}{% if not forloop.last %}, {% endif %}{% empty %}Curated Edition{% endfor %}
+                            </p>
+                            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--dl-border) !important;">
+                                <span style="color: var(--dl-primary); font-weight: 600;">Read more &rarr;</span>
+                                {% if book.publication_year %}<span style="color: var(--dl-muted);">{{ book.publication_year }}</span>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="dl-card p-4 text-center">
+                    <p class="mb-2">Your library catalogue is ready for its first titles.</p>
+                    <a href="{% url 'library:explore' %}" class="btn btn-dl-primary btn-sm">Explore books</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

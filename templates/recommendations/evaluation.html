@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Console &middot; Insights{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Recommendation Insights (Top-{{ report.k }})</h1>
+        <p class="text-muted small mb-0">Quality and diversity metrics across historical reader activity.</p>
+    </div>
+    <form method="get" class="d-flex gap-2 align-items-center">
+        <label for="k" class="small fw-semibold">K =</label>
+        <input type="number" name="k" id="k" value="{{ report.k }}" min="1" max="20" class="form-control form-control-sm" style="width: 72px;">
+        <button type="submit" class="btn btn-dl-primary btn-sm">Refresh</button>
+    </form>
+</div>
+{% include 'dashboard/_admin_nav.html' %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Evaluated Users</div>
+            <div class="h4 fw-bold mb-0">{{ report.evaluated_users }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Precision@{{ report.k }}</div>
+            <div class="h4 fw-bold mb-0">{{ report.precision_at_k|floatformat:4 }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Recall@{{ report.k }}</div>
+            <div class="h4 fw-bold mb-0">{{ report.recall_at_k|floatformat:4 }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">F1@{{ report.k }}</div>
+            <div class="h4 fw-bold mb-0">{{ report.f1_at_k|floatformat:4 }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">NDCG@{{ report.k }}</div>
+            <div class="h4 fw-bold mb-0">{{ report.ndcg_at_k|floatformat:4 }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Coverage / Div</div>
+            <div class="h6 fw-bold mb-0">{{ report.coverage|floatformat:2 }} / {{ report.diversity|floatformat:2 }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="alert alert-info small">
+    <i class="bi bi-info-circle me-2"></i><strong>Academic Caveat:</strong> {{ report.note }}
+</div>
+{% endblock %}

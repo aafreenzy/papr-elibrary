@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Book Matcher{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Book Matcher</h1>
+        <p class="text-muted small mb-0">Pick any book you loved and discover its closest matches across papr.</p>
+    </div>
+    <a href="{% url 'recommendations:for_you' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-stars me-1"></i>{% if user.is_authenticated %}For You{% else %}Taste Matcher{% endif %}
+    </a>
+</div>
+
+<div class="dl-card p-3 p-md-4 mb-4">
+    <form method="get" class="row g-2 align-items-end">
+        <div class="col-md-9">
+            <label for="matcherBookSelect" class="form-label small fw-semibold">If you liked this book...</label>
+            <select id="matcherBookSelect" name="book" class="form-select">
+                {% for b in all_books %}
+                    <option value="{{ b.book_id }}" {% if selected_book and selected_book.book_id == b.book_id %}selected{% endif %}>
+                        {{ b.title }} — {% for a in b.authors.all %}{{ a.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button type="submit" class="btn btn-dl-primary w-100">
+                <i class="bi bi-diagram-3 me-1"></i>Find Lookalikes
+            </button>
+        </div>
+    </form>
+
+    {% if selected_book %}
+        <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2 small" style="border-color: var(--dl-border) !important;">
+            <div>
+                <span class="text-muted">Matching against:</span>
+                <strong class="ms-1">{{ selected_book.title }}</strong>
+                {% for cat in selected_book.categories.all %}
+                    <span class="badge dl-badge-category ms-1">{{ cat.category_name }}</span>
+                {% endfor %}
+            </div>
+            <a href="{% url 'library:book_detail' selected_book.book_id %}" class="text-decoration-none fw-semibold">View book &rarr;</a>
+        </div>
+    {% endif %}
+</div>
+
+{% if matches %}
+    <div class="row g-4">
+        {% for m in matches %}
+            <div class="col-md-6 col-lg-4">
+                <div class="dl-book-card p-3 h-100 d-flex flex-column">
+                    <div class="d-flex gap-3 mb-3">
+                        <a href="{% url 'library:book_detail' m.book.book_id %}" class="flex-shrink-0">
+                            {% if m.book.display_cover %}
+                                <img src="{{ m.book.display_cover }}" alt="{{ m.book.title }}" class="rounded border" style="width: 72px; height: 104px; object-fit: cover;">
+                            {% else %}
+                                <div class="rounded d-flex align-items-center justify-content-center" style="width: 72px; height: 104px; background-color: var(--dl-card);">
+                                    <i class="bi bi-book fs-4 text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </a>
+                        <div>
+                            <div class="d-flex flex-wrap gap-1 mb-1">
+                                <span class="badge dl-badge-category">{{ m.match_pct }}% Similar</span>
+                                {% if m.book.pdf_file %}
+                                    <span class="badge bg-success-subtle text-success">PAPR PDF</span>
+                                {% elif m.book.external_reading_url %}
+                                    <span class="badge bg-info-subtle text-info">External Read</span>
+                                {% endif %}
+                            </div>
+                            <h2 class="h6 fw-bold mb-1">
+                                <a href="{% url 'library:book_detail' m.book.book_id %}" class="text-decoration-none text-dark">{{ m.book.title }}</a>
+                            </h2>
+                            <div class="small text-muted">
+                                {% for a in m.book.authors.all %}{{ a.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <p class="small text-muted mb-3">
+                        {% if m.shared_cats %}
+                            <i class="bi bi-tags me-1"></i>Shared genres: <strong>{{ m.shared_cats|join:", " }}</strong>
+                        {% else %}
+                            <i class="bi bi-stars me-1"></i>Matched by description &amp; thematic similarity
+                        {% endif %}
+                    </p>
+
+                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--dl-border) !important;">
+                        <span class="text-muted">
+                            {% if m.book.avg_rating %}<i class="bi bi-star-fill dl-star me-1"></i>{{ m.book.avg_rating|floatformat:1 }}{% else %}Curated{% endif %}
+                        </span>
+                        <div class="d-flex gap-2">
+                            <a href="?book={{ m.book.book_id }}" class="btn btn-sm btn-outline-secondary" title="Chain match from this book">Match</a>
+                            <a href="{% url 'library:book_detail' m.book.book_id %}" class="btn btn-sm btn-dl-primary">View</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="dl-card p-5 text-center">
+        <h2 class="h5 fw-bold">No books available to match</h2>
+        <p class="text-muted small mb-0">Add or import books into the catalogue to use Book Matcher.</p>
+    </div>
+{% endif %}
+{% endblock %}

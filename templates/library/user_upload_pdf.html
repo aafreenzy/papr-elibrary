@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}My Personal PDFs{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">My Personal Uploads</h1>
+        <p class="text-muted small mb-0">Upload your own PDFs or e-books for private reading. Only you can view or open these files.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card p-4 shadow-sm">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-file-earmark-arrow-up me-2"></i>Upload a Personal PDF</h2>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.title.id_for_label }}">Title</label>
+                    {{ form.title }}
+                    {% for err in form.title.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.author_name.id_for_label }}">Author (optional)</label>
+                    {{ form.author_name }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.categories.id_for_label }}">Genre / Tag (optional)</label>
+                    {{ form.categories }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold" for="{{ form.pdf_file.id_for_label }}">PDF File</label>
+                    {{ form.pdf_file }}
+                    <div class="form-text">{{ form.pdf_file.help_text }}</div>
+                    {% for err in form.pdf_file.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                </div>
+                <button type="submit" class="btn btn-dl-primary w-100">Upload to Private Shelf</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card p-4 shadow-sm h-100">
+            <h2 class="h5 fw-bold mb-3">Your Private Shelf ({{ personal_books|length }})</h2>
+            {% if personal_books %}
+                <div class="list-group list-group-flush">
+                    {% for book in personal_books %}
+                        <div class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div>
+                                <div class="fw-semibold">
+                                    <i class="bi bi-lock-fill text-muted me-1" title="Private to your account"></i>
+                                    {{ book.title }}
+                                </div>
+                                <div class="small text-muted">
+                                    {% if book.authors.all %}
+                                        {% for a in book.authors.all %}{{ a.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %} &middot;
+                                    {% endif %}
+                                    Uploaded {{ book.created_at|date:"M d, Y" }}
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'library:read_book' book.book_id %}" class="btn btn-sm btn-dl-primary">
+                                    <i class="bi bi-book-half me-1"></i>Read Now
+                                </a>
+                                <a href="{% url 'library:download_pdf' book.book_id %}" class="btn btn-sm btn-outline-secondary" title="Download PDF">
+                                    <i class="bi bi-download"></i>
+                                </a>
+                                <form method="post" action="{% url 'library:delete_personal_book' book.book_id %}" data-confirm="Remove this personal PDF?">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5 text-muted">
+                    <i class="bi bi-journal-arrow-up fs-1 d-block mb-2"></i>
+                    No personal PDFs uploaded yet. Upload your first document on the left.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

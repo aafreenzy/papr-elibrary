@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Console &middot; Users{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Member Directory</h1>
+        <p class="text-muted small mb-0">View registered readers, activity, and account status.</p>
+    </div>
+</div>
+
+{% include 'dashboard/_admin_nav.html' %}
+
+<div class="dl-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Ratings</th>
+                    <th>History</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users_list %}
+                    <tr>
+                        <td class="fw-semibold">{{ u.username }}</td>
+                        <td>{{ u.email }}</td>
+                        <td><span class="badge {% if u.is_library_admin %}bg-dark{% else %}dl-badge-category{% endif %}">{{ u.get_role_display }}</span></td>
+                        <td>{{ u.rating_count }}</td>
+                        <td>{{ u.history_count }}</td>
+                        <td>{% if u.is_active %}<span class="badge bg-success-subtle text-success">Active</span>{% else %}<span class="badge bg-danger-subtle text-danger">Inactive</span>{% endif %}</td>
+                        <td>{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td class="text-end">
+                            {% if u.user_id != request.user.user_id %}
+                                <form method="post" action="{% url 'dashboard:toggle_user_active' u.user_id %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                        {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <span class="text-muted">Current Admin</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Books{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Explore Book Catalogue</h1>
+        <p class="text-muted small mb-0">Showing {{ page_obj.start_index|default:0 }}–{{ page_obj.end_index|default:0 }} of {{ total_matches }} books in database</p>
+    </div>
+    {% if user.is_authenticated %}
+        <a href="{% url 'library:api_import' %}" class="btn btn-dl-teal btn-sm">
+            <i class="bi bi-cloud-download me-1"></i>Import from Open Library
+        </a>
+    {% endif %}
+</div>
+
+<form method="get" class="dl-card p-3 p-md-4 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-lg-4">
+            <label for="q" class="form-label small fw-semibold">Search</label>
+            <input type="text" name="q" id="q" value="{{ filters.q }}" class="form-control" placeholder="Title, author, ISBN, or keyword...">
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="category" class="form-label small fw-semibold">Category</label>
+            <select name="category" id="category" class="form-select">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if filters.category == cat.slug %}selected{% endif %}>{{ cat.category_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="language" class="form-label small fw-semibold">Language</label>
+            <select name="language" id="language" class="form-select">
+                <option value="">All Languages</option>
+                {% for lang in languages %}
+                    <option value="{{ lang }}" {% if filters.language|lower == lang|lower %}selected{% endif %}>{{ lang }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="access" class="form-label small fw-semibold">Format</label>
+            <select name="access" id="access" class="form-select">
+                <option value="">All Formats</option>
+                <option value="readable" {% if filters.access == 'readable' %}selected{% endif %}>Readable Now</option>
+                <option value="pdf" {% if filters.access == 'pdf' %}selected{% endif %}>PAPR PDF</option>
+                <option value="external" {% if filters.access == 'external' %}selected{% endif %}>External Read</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="sort" class="form-label small fw-semibold">Sort By</label>
+            <select name="sort" id="sort" class="form-select">
+                <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest Added</option>
+                <option value="rating" {% if filters.sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+                <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Title (A–Z)</option>
+                <option value="year" {% if filters.sort == 'year' %}selected{% endif %}>Publication Year</option>
+            </select>
+        </div>
+    </div>
+    <div class="mt-3 d-flex gap-2">
+        <button type="submit" class="btn btn-dl-primary btn-sm px-3"><i class="bi bi-search me-1"></i>Apply Filters</button>
+        <a href="{% url 'library:explore' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+    </div>
+</form>
+
+{% if page_obj.object_list %}
+    <div class="row g-4">
+        {% for book in page_obj %}
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <div class="dl-card dl-book-card d-flex flex-column">
+                    <a href="{% url 'library:book_detail' book.book_id %}" class="dl-cover-box text-decoration-none">
+                        {% if book.display_cover %}
+                            <img src="{{ book.display_cover }}" alt="{{ book.title }}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="dl-cover-placeholder" style="display:none;">
+                                <i class="bi bi-book fs-1 mb-2"></i>
+                                <span class="small fw-semibold">{{ book.title|truncatechars:45 }}</span>
+                            </div>
+                        {% else %}
+                            <div class="dl-cover-placeholder">
+                                <i class="bi bi-book fs-1 mb-2"></i>
+                                <span class="small fw-semibold">{{ book.title|truncatechars:45 }}</span>
+                            </div>
+                        {% endif %}
+                    </a>
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            {% for cat in book.categories.all|slice:":2" %}
+                                <span class="badge dl-badge-category">{{ cat.category_name }}</span>
+                            {% endfor %}
+                        </div>
+                        <h2 class="h6 fw-bold mb-1">
+                            <a href="{% url 'library:book_detail' book.book_id %}" class="text-decoration-none text-dark">{{ book.title|truncatechars:55 }}</a>
+                        </h2>
+                        <p class="small text-muted mb-2">
+                            {% for author in book.authors.all %}{{ author.author_name }}{% if not forloop.last %}, {% endif %}{% empty %}Unknown Author{% endfor %}
+                        </p>
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small">
+                            <div>
+                                {% if book.avg_rating %}
+                                    <i class="bi bi-star-fill dl-star"></i>
+                                    <strong>{{ book.avg_rating|floatformat:1 }}</strong>
+                                    <span class="text-muted">({{ book.rating_count }})</span>
+                                {% else %}
+                                    <span class="text-muted">No ratings</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex gap-1">
+                                {% if book.pdf_file %}
+                                    <span class="badge bg-success-subtle text-success">PDF</span>
+                                {% endif %}
+                                {% if book.publication_year %}
+                                    <span class="text-muted">{{ book.publication_year }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Catalogue pagination" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ filters.q|urlencode }}&category={{ filters.category|urlencode }}&language={{ filters.language|urlencode }}&access={{ filters.access|urlencode }}&sort={{ filters.sort|urlencode }}">Previous</a>
+                    </li>
+                {% endif %}
+                <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ filters.q|urlencode }}&category={{ filters.category|urlencode }}&language={{ filters.language|urlencode }}&access={{ filters.access|urlencode }}&sort={{ filters.sort|urlencode }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="dl-card p-5 text-center">
+        <i class="bi bi-search fs-1 text-muted mb-2 d-block"></i>
+        <h2 class="h5 fw-bold">No matching books found</h2>
+        <p class="text-muted small mb-3">Try clearing filters or importing metadata from Open Library.</p>
+        <a href="{% url 'library:explore' %}" class="btn btn-dl-primary btn-sm">View All Books</a>
+    </div>
+{% endif %}
+{% endblock %}

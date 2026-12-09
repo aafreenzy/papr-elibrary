@@ -1,0 +1,198 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}papr{% endblock %} | papr</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/library.css' %}" rel="stylesheet">
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('papr-theme') || 'light';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) {}
+        })();
+    </script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<div class="dl-shell" id="paprShell">
+    <!-- Desktop Collapsible Sidebar -->
+    <aside class="dl-sidebar" aria-label="Primary navigation">
+        <div class="d-flex align-items-center justify-content-between mb-3 px-1">
+            <a class="dl-brand" href="{% url 'core:landing' %}" title="papr Home">
+                <span class="dl-brand-text">papr<span class="dl-brand-dot">.</span></span>
+                <span class="d-none dl-collapsed-mark dl-serif fw-bold fs-4">p<span class="dl-brand-dot">.</span></span>
+            </a>
+            <button type="button" id="sidebarToggle" class="btn btn-sm btn-outline-secondary border-0" title="Collapse sidebar" aria-label="Toggle sidebar">
+                <i class="bi bi-layout-sidebar-inset"></i>
+            </button>
+        </div>
+
+        <div class="dl-nav-label">Discover</div>
+        <a class="dl-side-link {% if request.resolver_match.url_name == 'landing' %}active{% endif %}" href="{% url 'core:landing' %}" title="Home">
+            <i class="bi bi-house-door"></i><span class="dl-side-text">Home</span>
+        </a>
+        <a class="dl-side-link {% if request.resolver_match.namespace == 'library' and request.resolver_match.url_name == 'explore' or request.resolver_match.url_name == 'book_detail' %}active{% endif %}" href="{% url 'library:explore' %}" title="Explore Books">
+            <i class="bi bi-compass"></i><span class="dl-side-text">Explore Books</span>
+        </a>
+        <a class="dl-side-link {% if request.resolver_match.namespace == 'recommendations' and request.resolver_match.url_name == 'for_you' %}active{% endif %}" href="{% url 'recommendations:for_you' %}" title="{% if user.is_authenticated %}For You{% else %}Taste Matcher{% endif %}">
+            <i class="bi bi-stars"></i><span class="dl-side-text">{% if user.is_authenticated %}For You{% else %}Taste Matcher{% endif %}</span>
+        </a>
+        <a class="dl-side-link {% if request.resolver_match.namespace == 'recommendations' and request.resolver_match.url_name == 'book_matcher' %}active{% endif %}" href="{% url 'recommendations:book_matcher' %}" title="Book Matcher">
+            <i class="bi bi-diagram-3"></i><span class="dl-side-text">Book Matcher</span>
+        </a>
+        {% if user.is_authenticated %}
+            <a class="dl-side-link {% if request.resolver_match.url_name == 'api_import' %}active{% endif %}" href="{% url 'library:api_import' %}" title="Import Books">
+                <i class="bi bi-cloud-arrow-down"></i><span class="dl-side-text">Import Books</span>
+            </a>
+            <a class="dl-side-link {% if request.resolver_match.url_name == 'user_upload_pdf' %}active{% endif %}" href="{% url 'library:user_upload_pdf' %}" title="Upload My PDF">
+                <i class="bi bi-file-earmark-arrow-up"></i><span class="dl-side-text">Upload PDF</span>
+            </a>
+
+            <div class="dl-nav-label mt-2">My Library</div>
+            <a class="dl-side-link {% if request.resolver_match.url_name == 'user_dashboard' %}active{% endif %}" href="{% url 'dashboard:user_dashboard' %}" title="Dashboard">
+                <i class="bi bi-grid"></i><span class="dl-side-text">Dashboard</span>
+            </a>
+            <a class="dl-side-link {% if request.resolver_match.namespace == 'reading' and request.resolver_match.url_name == 'lists' %}active{% endif %}" href="{% url 'reading:lists' %}" title="Reading Lists">
+                <i class="bi bi-bookmark-heart"></i><span class="dl-side-text">Reading Lists</span>
+            </a>
+            <a class="dl-side-link {% if request.resolver_match.namespace == 'reading' and request.resolver_match.url_name == 'history' %}active{% endif %}" href="{% url 'reading:history' %}" title="Reading History">
+                <i class="bi bi-clock-history"></i><span class="dl-side-text">Reading History</span>
+            </a>
+            <a class="dl-side-link {% if request.resolver_match.namespace == 'reading' and request.resolver_match.url_name == 'highlights' %}active{% endif %}" href="{% url 'reading:highlights' %}" title="Quotes &amp; Mood Board">
+                <i class="bi bi-quote"></i><span class="dl-side-text">Mood Board</span>
+            </a>
+            <a class="dl-side-link {% if request.resolver_match.namespace == 'reviews' and request.resolver_match.url_name == 'my_reviews' %}active{% endif %}" href="{% url 'reviews:my_reviews' %}" title="My Reviews">
+                <i class="bi bi-chat-square-quote"></i><span class="dl-side-text">My Reviews</span>
+            </a>
+            <a class="dl-side-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}" title="My Profile">
+                <i class="bi bi-person-badge"></i><span class="dl-side-text">My Profile</span>
+            </a>
+
+            {% if user.is_library_admin %}
+                <div class="dl-nav-label mt-2">Administration</div>
+                <a class="dl-side-link {% if request.resolver_match.url_name == 'admin_dashboard' or request.resolver_match.url_name == 'manage_books' or request.resolver_match.url_name == 'manage_users' or request.resolver_match.url_name == 'upload_pdf' or request.resolver_match.url_name == 'manage_taxonomy' or request.resolver_match.url_name == 'moderate' or request.resolver_match.url_name == 'evaluation' %}active{% endif %}" href="{% url 'dashboard:admin_dashboard' %}" title="Admin Console">
+                    <i class="bi bi-sliders2"></i><span class="dl-side-text">Admin Console</span>
+                </a>
+            {% endif %}
+        {% endif %}
+
+        <div class="mt-auto pt-3 border-top" style="border-color: var(--dl-border) !important;">
+            <button type="button" id="themeToggle" class="dl-side-link w-100 border-0 bg-transparent mb-1" title="Toggle Paper / Dark Mode">
+                <i class="bi bi-moon-stars" id="themeIcon"></i><span class="dl-side-text" id="themeLabel">Dark Mode</span>
+            </button>
+            {% if user.is_authenticated %}
+                <a class="dl-side-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}" title="Profile &amp; Settings">
+                    <i class="bi bi-person-circle"></i>
+                    <span class="dl-side-text text-truncate">{{ user.profile.full_name|default:user.username }}</span>
+                </a>
+                <form method="post" action="{% url 'accounts:logout' %}" class="mt-1">
+                    {% csrf_token %}
+                    <button type="submit" class="dl-side-link w-100 border-0 bg-transparent text-danger" title="Sign Out">
+                        <i class="bi bi-box-arrow-right"></i><span class="dl-side-text">Sign Out</span>
+                    </button>
+                </form>
+            {% else %}
+                <a class="dl-side-link {% if request.resolver_match.url_name == 'login' %}active{% endif %}" href="{% url 'accounts:login' %}" title="Sign In">
+                    <i class="bi bi-box-arrow-in-right"></i><span class="dl-side-text">Sign In</span>
+                </a>
+                <a class="btn btn-dl-primary w-100 mt-2 dl-side-text" href="{% url 'accounts:register' %}">Create Account</a>
+            {% endif %}
+        </div>
+    </aside>
+
+    <!-- Mobile Offcanvas Sidebar -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" style="background-color: var(--dl-surface); width: 270px;">
+        <div class="offcanvas-header border-bottom" style="border-color: var(--dl-border) !important;">
+            <a class="dl-brand" href="{% url 'core:landing' %}">papr<span class="dl-brand-dot">.</span></a>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column">
+            <a class="dl-side-link" href="{% url 'core:landing' %}"><i class="bi bi-house-door"></i>Home</a>
+            <a class="dl-side-link" href="{% url 'library:explore' %}"><i class="bi bi-compass"></i>Explore Books</a>
+            <a class="dl-side-link" href="{% url 'recommendations:for_you' %}"><i class="bi bi-stars"></i>{% if user.is_authenticated %}For You{% else %}Taste Matcher{% endif %}</a>
+            <a class="dl-side-link" href="{% url 'recommendations:book_matcher' %}"><i class="bi bi-diagram-3"></i>Book Matcher</a>
+            {% if user.is_authenticated %}
+                <a class="dl-side-link" href="{% url 'library:api_import' %}"><i class="bi bi-cloud-arrow-down"></i>Import Books</a>
+                <a class="dl-side-link" href="{% url 'library:user_upload_pdf' %}"><i class="bi bi-file-earmark-arrow-up"></i>Upload PDF</a>
+                <a class="dl-side-link" href="{% url 'dashboard:user_dashboard' %}"><i class="bi bi-grid"></i>Dashboard</a>
+                <a class="dl-side-link" href="{% url 'reading:lists' %}"><i class="bi bi-bookmark-heart"></i>Reading Lists</a>
+                <a class="dl-side-link" href="{% url 'reading:history' %}"><i class="bi bi-clock-history"></i>Reading History</a>
+                <a class="dl-side-link" href="{% url 'reading:highlights' %}"><i class="bi bi-quote"></i>Mood Board</a>
+                <a class="dl-side-link" href="{% url 'reviews:my_reviews' %}"><i class="bi bi-chat-square-quote"></i>My Reviews</a>
+                <a class="dl-side-link" href="{% url 'accounts:profile' %}"><i class="bi bi-person-badge"></i>My Profile</a>
+                {% if user.is_library_admin %}
+                    <a class="dl-side-link" href="{% url 'dashboard:admin_dashboard' %}"><i class="bi bi-sliders2"></i>Admin Console</a>
+                {% endif %}
+                <hr>
+                <a class="dl-side-link" href="{% url 'accounts:profile' %}"><i class="bi bi-person-circle"></i>Profile &amp; Settings</a>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="dl-side-link w-100 border-0 bg-transparent text-danger"><i class="bi bi-box-arrow-right"></i>Sign Out</button>
+                </form>
+            {% else %}
+                <hr>
+                <a class="dl-side-link" href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right"></i>Sign In</a>
+                <a class="btn btn-dl-primary w-100 mt-2" href="{% url 'accounts:register' %}">Create Account</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="dl-main-wrap">
+        <header class="dl-mobile-bar d-lg-none px-3 py-2 d-flex justify-content-between align-items-center sticky-top">
+            <a class="dl-brand fs-4" href="{% url 'core:landing' %}">papr<span class="dl-brand-dot">.</span></a>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" id="mobileThemeToggle" class="btn btn-sm btn-outline-secondary" aria-label="Toggle theme">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-grow-1 py-4 px-3 px-md-4 px-xl-5">
+            <div class="container-fluid" style="max-width: 1220px;">
+                {% if messages %}
+                    <div class="mb-3" aria-live="polite">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+
+        <footer class="dl-footer py-3 px-3 px-md-4 px-xl-5 mt-4">
+            <div class="container-fluid d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 small" style="max-width: 1220px;">
+                <div><strong class="dl-serif fs-6">papr.</strong> &mdash; Your personal reading space</div>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'library:explore' %}" class="text-decoration-none">Catalogue</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'recommendations:for_you' %}" class="text-decoration-none">For You</a>
+                        <a href="{% url 'reading:lists' %}" class="text-decoration-none">My Lists</a>
+                    {% endif %}
+                </div>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+<script src="{% static 'js/library.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

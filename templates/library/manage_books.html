@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Console &middot; Books{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Manage Library Books</h1>
+        <p class="text-muted small mb-0">Add, edit, upload PDFs, or remove catalogue records.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'library:upload_pdf' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Upload PDF</a>
+        <a href="{% url 'library:book_create' %}" class="btn btn-dl-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Book</a>
+    </div>
+</div>
+
+{% include 'dashboard/_admin_nav.html' %}
+
+<form method="get" class="dl-card p-3 mb-3 d-flex gap-2">
+    <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Filter by title or ISBN...">
+    <button type="submit" class="btn btn-dl-primary btn-sm">Filter</button>
+</form>
+
+<div class="dl-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Title</th>
+                    <th>Authors</th>
+                    <th>ISBN</th>
+                    <th>PDF</th>
+                    <th>Ratings</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for book in page_obj %}
+                    <tr>
+                        <td><a href="{% url 'library:book_detail' book.book_id %}" class="fw-semibold text-decoration-none">{{ book.title|truncatechars:45 }}</a></td>
+                        <td>{% for a in book.authors.all %}{{ a.author_name }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+                        <td>{{ book.isbn|default:"—" }}</td>
+                        <td>{% if book.pdf_file %}<span class="badge bg-success-subtle text-success">Uploaded</span>{% else %}<span class="text-muted">None</span>{% endif %}</td>
+                        <td>{{ book.rating_count }}</td>
+                        <td>{% if book.is_available %}<span class="badge bg-primary-subtle text-primary">Available</span>{% else %}<span class="badge bg-secondary">Hidden</span>{% endif %}</td>
+                        <td class="text-end">
+                            <a href="{% url 'library:book_edit' book.book_id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a href="{% url 'library:book_delete' book.book_id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No books found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

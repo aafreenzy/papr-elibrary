@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'library:explore' %}" class="text-decoration-none small"><i class="bi bi-arrow-left me-1"></i>Back to Catalogue</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="dl-card p-3">
+            <div class="dl-cover-box rounded mb-3" style="height: 340px;">
+                {% if book.display_cover %}
+                    <img src="{{ book.display_cover }}" alt="{{ book.title }}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="dl-cover-placeholder" style="display:none;">
+                        <i class="bi bi-book fs-1 mb-2"></i>
+                        <span class="fw-semibold">{{ book.title }}</span>
+                    </div>
+                {% else %}
+                    <div class="dl-cover-placeholder">
+                        <i class="bi bi-book fs-1 mb-2"></i>
+                        <span class="fw-semibold">{{ book.title }}</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="d-grid gap-2">
+                {% if book.pdf_file %}
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'library:read_book' book.book_id %}" class="btn btn-dl-primary">
+                            <i class="bi bi-book-half me-1"></i>Read in PAPR Reader
+                        </a>
+                        <a href="{% url 'library:download_pdf' book.book_id %}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-download me-1"></i>Download PDF
+                        </a>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-dl-primary">
+                            <i class="bi bi-lock me-1"></i>Sign In to Access PDF
+                        </a>
+                    {% endif %}
+                {% endif %}
+                {% if book.external_reading_url %}
+                    <a href="{{ book.external_reading_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-dl-teal">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open External Reading Link
+                    </a>
+                {% endif %}
+                {% if not book.has_readable_resource %}
+                    <div class="alert alert-light border small mb-0 text-center">Metadata-only entry (no digital file attached yet).</div>
+                {% endif %}
+            </div>
+
+            {% if user.is_authenticated %}
+                <hr class="my-3">
+                <form method="post" action="{% url 'reading:add_to_list' book.book_id %}" class="mb-3">
+                    {% csrf_token %}
+                    <label class="form-label small fw-semibold">Save to Reading List</label>
+                    <div class="input-group input-group-sm">
+                        <select name="list_id" class="form-select">
+                            {% for rlist in user_lists %}
+                                <option value="{{ rlist.list_id }}">{{ rlist.list_name }}</option>
+                            {% empty %}
+                                <option value="">My Favorites (Default)</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-dl-primary">Save</button>
+                    </div>
+                </form>
+
+                <form method="post" action="{% url 'reading:update_progress' book.book_id %}">
+                    {% csrf_token %}
+                    <label class="form-label small fw-semibold">Reading Progress</label>
+                    <div class="row g-2 mb-2">
+                        <div class="col-7">{{ progress_form.status }}</div>
+                        <div class="col-5">
+                            <div class="input-group input-group-sm">
+                                {{ progress_form.progress_percentage }}
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary btn-sm w-100">Update Progress</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="dl-card p-4 mb-4">
+            <div class="d-flex flex-wrap gap-1 mb-2">
+                {% for cat in book.categories.all %}
+                    <a href="{% url 'library:explore' %}?category={{ cat.slug }}" class="badge dl-badge-category text-decoration-none">{{ cat.category_name }}</a>
+                {% endfor %}
+                <span class="badge bg-light text-dark border">{{ book.get_source_display }}</span>
+                {% if ml_predicted_rating %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border">
+                        <i class="bi bi-cpu me-1"></i>ML Predicted for You: {{ ml_predicted_rating }} &#9733;
+                    </span>
+                {% endif %}
+            </div>
+            <h1 class="h2 fw-bold mb-1">{{ book.title }}</h1>
+            <p class="text-muted mb-3">
+                by
+                {% for author in book.authors.all %}
+                    <strong>{{ author.author_name }}</strong>{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    Unknown Author
+                {% endfor %}
+            </p>
+
+            <div class="row g-2 small bg-light rounded p-3 mb-3">
+                <div class="col-6 col-md-3"><span class="text-muted d-block">ISBN</span><strong>{{ book.isbn|default:"N/A" }}</strong></div>
+                <div class="col-6 col-md-3"><span class="text-muted d-block">Published</span><strong>{{ book.publication_year|default:"N/A" }}</strong></div>
+                <div class="col-6 col-md-3"><span class="text-muted d-block">Language</span><strong>{{ book.language }}</strong></div>
+                <div class="col-6 col-md-3"><span class="text-muted d-block">Publisher</span><strong>{{ book.publisher|default:"N/A" }}</strong></div>
+            </div>
+
+            <h2 class="h6 fw-bold">Synopsis</h2>
+            <p class="mb-0">{{ book.description|default:"No description provided for this title." }}</p>
+        </div>
+
+        <div class="dl-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Ratings &amp; Reviews</h2>
+                <div>
+                    {% if avg_rating %}
+                        <span class="fs-5 fw-bold"><i class="bi bi-star-fill dl-star me-1"></i>{{ avg_rating }}</span>
+                        <span class="text-muted small">({{ total_ratings }} review{{ total_ratings|pluralize }})</span>
+                    {% else %}
+                        <span class="text-muted small">No ratings yet</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if total_ratings %}
+                <div class="mb-4">
+                    {% for row in rating_distribution %}
+                        <div class="d-flex align-items-center gap-2 mb-1 small">
+                            <span style="width: 36px;">{{ row.star }} ★</span>
+                            <div class="progress flex-grow-1" style="height: 8px;">
+                                <div class="progress-bar bg-warning" style="width: {{ row.percent }}%;"></div>
+                            </div>
+                            <span class="text-muted" style="width: 32px;">{{ row.count }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <div class="bg-light rounded p-3 mb-3">
+                    <h3 class="h6 fw-bold mb-2">
+                        {% if user_rating %}Update Your Rating &amp; Review{% else %}Rate &amp; Review This Book{% endif %}
+                    </h3>
+                    <form method="post" action="{% url 'reviews:submit_rating' book.book_id %}">
+                        {% csrf_token %}
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-4">{{ rating_form.rating }}</div>
+                        </div>
+                        <div class="mb-2">{{ rating_form.review_text }}</div>
+                        <button type="submit" class="btn btn-dl-primary btn-sm">
+                            {% if user_rating %}Update Review{% else %}Submit Review{% endif %}
+                        </button>
+                    </form>
+                    {% if user_rating %}
+                        <form method="post" action="{% url 'reviews:delete_rating' user_rating.rating_id %}" class="mt-2">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete My Review</button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="small text-muted"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in</a> to rate this book or save it to a reading list.</p>
+            {% endif %}
+
+            <hr class="my-3">
+            {% for review in approved_reviews %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>{{ review.user.profile.full_name|default:review.user.username }}</strong>
+                        <span class="badge bg-warning-subtle text-dark">{{ review.rating }} / 5 ★</span>
+                    </div>
+                    {% if review.review_text %}
+                        <p class="mb-1 small">{{ review.review_text }}</p>
+                    {% endif %}
+                    <span class="text-muted" style="font-size: 0.75rem;">{{ review.updated_at|date:"M d, Y" }}</span>
+                </div>
+            {% empty %}
+                <p class="text-muted small mb-0">No written reviews yet.</p>
+            {% endfor %}
+        </div>
+
+        {% if similar_books %}
+            <div class="dl-card p-4 mt-4">
+                <h2 class="h5 fw-bold mb-3">You might also like</h2>
+                <div class="row g-3">
+                    {% for sim_book, sim_score in similar_books %}
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 h-100 d-flex flex-column" style="background-color: var(--dl-surface);">
+                                <a href="{% url 'library:book_detail' sim_book.book_id %}" class="fw-semibold text-decoration-none text-dark">{{ sim_book.title }}</a>
+                                <div class="small text-muted mb-2">
+                                    {% for a in sim_book.authors.all %}{{ a.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                </div>
+                                <span class="badge dl-badge-category align-self-start mt-auto">{% widthratio sim_score 1 100 %}% Match</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

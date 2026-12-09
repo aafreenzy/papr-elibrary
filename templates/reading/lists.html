@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}My Reading Lists{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="dl-card p-4">
+            <h1 class="h4 fw-bold mb-2">Create Reading List</h1>
+            <p class="text-muted small mb-3">Organize books into private collections visible only to you.</p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ form.list_name.id_for_label }}" class="form-label small fw-semibold">List Name</label>
+                    {{ form.list_name }}
+                    {% for error in form.list_name.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+                <button type="submit" class="btn btn-dl-primary w-100">Create List</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <h2 class="h4 fw-bold mb-3">My Personal Reading Lists ({{ lists.count }})</h2>
+        {% for rlist in lists %}
+            <div class="dl-card p-4 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <h3 class="h5 fw-bold mb-0">{{ rlist.list_name }}</h3>
+                        <span class="text-muted small">{{ rlist.items.count }} book{{ rlist.items.count|pluralize }}</span>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <form method="post" action="{% url 'reading:rename_list' rlist.list_id %}" class="d-flex gap-1">
+                            {% csrf_token %}
+                            <input type="text" name="list_name" value="{{ rlist.list_name }}" class="form-control form-control-sm" style="width: 160px;" required>
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Rename</button>
+                        </form>
+                        <form method="post" action="{% url 'reading:delete_list' rlist.list_id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                        </form>
+                    </div>
+                </div>
+
+                {% if rlist.items.all %}
+                    <ul class="list-group list-group-flush">
+                        {% for item in rlist.items.all %}
+                            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="{% url 'library:book_detail' item.book.book_id %}" class="fw-semibold text-decoration-none">{{ item.book.title }}</a>
+                                    <div class="small text-muted">
+                                        {% for a in item.book.authors.all %}{{ a.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                                    </div>
+                                </div>
+                                <form method="post" action="{% url 'reading:remove_from_list' rlist.list_id item.book.book_id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Remove</button>
+                                </form>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="text-muted small mb-0">No books saved in this list yet. <a href="{% url 'library:explore' %}">Browse catalogue</a>.</p>
+                {% endif %}
+            </div>
+        {% empty %}
+            <div class="dl-card p-4 text-center text-muted">You have no reading lists yet. Create one on the left!</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Reading History{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">My Reading History &amp; Progress</h1>
+        <p class="text-muted small mb-0">Track books you haven't started, are currently reading, or have completed.</p>
+    </div>
+    <div class="btn-group btn-group-sm" role="group">
+        <a href="{% url 'reading:history' %}" class="btn {% if not status_filter %}btn-dl-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+        {% for val, label in status_choices %}
+            <a href="?status={{ val }}" class="btn {% if status_filter == val %}btn-dl-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if histories %}
+    <div class="row g-3">
+        {% for item in histories %}
+            <div class="col-md-6">
+                <div class="dl-card p-3 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">
+                                <a href="{% url 'library:book_detail' item.book.book_id %}" class="text-decoration-none text-dark">{{ item.book.title }}</a>
+                            </h2>
+                            <div class="small text-muted">Last accessed: {{ item.last_accessed|date:"M d, Y H:i" }}</div>
+                        </div>
+                        <span class="badge {% if item.status == 'completed' %}bg-success{% elif item.status == 'currently_reading' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                            {{ item.get_status_display }}
+                        </span>
+                    </div>
+
+                    <div class="progress mb-2" style="height: 10px;">
+                        <div class="progress-bar bg-primary" style="width: {{ item.progress_percentage }}%;">{{ item.progress_percentage }}%</div>
+                    </div>
+
+                    <div class="small text-muted mb-3">
+                        {% if item.started_at %}Started: {{ item.started_at|date:"M d, Y" }}{% endif %}
+                        {% if item.completed_at %} &middot; Completed: {{ item.completed_at|date:"M d, Y" }}{% endif %}
+                    </div>
+
+                    <form method="post" action="{% url 'reading:update_progress' item.book.book_id %}" class="mt-auto row g-2 align-items-center">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <div class="col-6">
+                            <select name="status" class="form-select form-select-sm">
+                                {% for val, label in status_choices %}
+                                    <option value="{{ val }}" {% if item.status == val %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-3">
+                            <input type="number" name="progress_percentage" value="{{ item.progress_percentage }}" min="0" max="100" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-3 d-grid">
+                            <button type="submit" class="btn btn-dl-teal btn-sm">Update</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="dl-card p-5 text-center text-muted">
+        <p class="mb-2">No reading history entries match this view.</p>
+        <a href="{% url 'library:explore' %}" class="btn btn-dl-primary btn-sm">Explore Books</a>
+    </div>
+{% endif %}
+{% endblock %}

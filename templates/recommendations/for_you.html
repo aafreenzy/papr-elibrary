@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if user.is_authenticated %}Recommended For You{% else %}Instant Taste Matcher{% endif %}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">
+            {% if mode == 'personalized' %}Recommended for you{% else %}Instant Taste Matcher{% endif %}
+        </h1>
+        <p class="text-muted small mb-0">
+            {% if mode == 'personalized' %}
+                Explainable hybrid picks combining your reading history, ratings, and genre DNA.
+            {% else %}
+                Pick 1–5 books you have already read to get instant AI recommendations — no login required.
+            {% endif %}
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'recommendations:book_matcher' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-diagram-3 me-1"></i>Book Matcher
+        </a>
+        {% if user.is_authenticated %}
+            <a href="?refresh=1" class="btn btn-dl-teal btn-sm"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Picks</a>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-sliders me-1"></i>Tune Interests</a>
+        {% else %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-dl-primary btn-sm"><i class="bi bi-person-plus me-1"></i>Save Your Taste Profile</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Instant Taste Matcher Picker -->
+<div class="dl-card p-3 p-md-4 mb-4">
+    <form method="get" action="{% url 'recommendations:for_you' %}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+            <span class="fw-bold small text-uppercase" style="letter-spacing: 0.04em;">
+                <i class="bi bi-magic me-1"></i>Instant Taste Matcher — Select books you enjoyed
+            </span>
+            <div class="d-flex gap-2">
+                {% if selected_seed_ids and user.is_authenticated %}
+                    <a href="{% url 'recommendations:for_you' %}" class="btn btn-sm btn-outline-secondary">Back to My Profile</a>
+                {% endif %}
+                <button type="submit" class="btn btn-sm btn-dl-primary">
+                    <i class="bi bi-stars me-1"></i>Get Matches
+                </button>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2" style="max-height: 150px; overflow-y: auto;">
+            {% for b in all_books %}
+                <input type="checkbox" class="btn-check" name="seed" value="{{ b.book_id }}" id="seed-{{ b.book_id }}"
+                       {% if b.book_id in selected_seed_ids %}checked{% endif %} autocomplete="off">
+                <label class="btn btn-sm btn-outline-secondary" for="seed-{{ b.book_id }}">{{ b.title|truncatechars:28 }}</label>
+            {% endfor %}
+        </div>
+    </form>
+</div>
+
+{% if reader_dna and reader_dna.labels %}
+<div class="dl-card p-3 p-md-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+        <div>
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-fingerprint me-1"></i>Your Reader DNA</h2>
+            <p class="small text-muted mb-0">Top genre: <strong>{{ reader_dna.top_genre }}</strong> across {{ reader_dna.total_signals }} reading signals</p>
+        </div>
+    </div>
+    <div style="height: 170px;">
+        <canvas id="forYouDnaChart"></canvas>
+    </div>
+</div>
+{{ reader_dna.labels|json_script:"forYouDnaLabels" }}
+{{ reader_dna.scores|json_script:"forYouDnaScores" }}
+{% endif %}
+
+{% if recommendations %}
+    <div class="row g-4">
+        {% for item in recommendations %}
+            <div class="col-md-6 col-lg-4">
+                <div class="dl-book-card p-3 h-100 d-flex flex-column">
+                    <div class="d-flex gap-3 mb-2">
+                        <a href="{% url 'library:book_detail' item.book.book_id %}" class="flex-shrink-0">
+                            {% if item.book.display_cover %}
+                                <img src="{{ item.book.display_cover }}" alt="{{ item.book.title }}" class="rounded border" style="width: 72px; height: 104px; object-fit: cover;">
+                            {% else %}
+                                <div class="rounded d-flex align-items-center justify-content-center" style="width: 72px; height: 104px; background-color: var(--dl-card);">
+                                    <i class="bi bi-book fs-4 text-muted"></i>
+                                </div>
+                            {% endif %}
+                        </a>
+                        <div>
+                            <div class="d-flex flex-wrap gap-1 mb-1">
+                                <span class="badge dl-badge-category">{% widthratio item.hybrid_score 1 100 %}% Match</span>
+                                {% if item.predicted_rating %}
+                                    <span class="badge bg-warning-subtle text-warning-emphasis border" title="Predicted by Ridge Regression ML Model">
+                                        <i class="bi bi-cpu me-1"></i>{{ item.predicted_rating }} &#9733;
+                                    </span>
+                                {% endif %}
+                                {% if item.book.pdf_file %}
+                                    <span class="badge bg-success-subtle text-success">PAPR PDF</span>
+                                {% elif item.book.external_reading_url %}
+                                    <span class="badge bg-info-subtle text-info">External Read</span>
+                                {% endif %}
+                            </div>
+                            <h2 class="h6 fw-bold mb-1">
+                                <a href="{% url 'library:book_detail' item.book.book_id %}" class="text-decoration-none text-dark">{{ item.book.title }}</a>
+                            </h2>
+                            <div class="small text-muted">
+                                {% for a in item.book.authors.all %}{{ a.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="rounded p-2 mb-3 small" style="background-color: var(--dl-surface-alt, rgba(0,0,0,0.03));">
+                        <div class="fw-semibold mb-1" style="font-size: 0.78rem;"><i class="bi bi-lightbulb me-1"></i>Why this book</div>
+                        <div class="text-muted" style="font-size: 0.8rem;">{{ item.reason }}</div>
+                        {% if mode == 'personalized' %}
+                            <div class="text-muted mt-1" style="font-size: 0.75rem;">
+                                Content {% widthratio item.content_score 1 100 %}% &bull; Community {% widthratio item.collaborative_score 1 100 %}%
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--dl-border) !important;">
+                        <span class="text-muted">{% for cat in item.book.categories.all|slice:":1" %}{{ cat.category_name }}{% endfor %}</span>
+                        <a href="{% url 'library:book_detail' item.book.book_id %}" class="btn btn-sm btn-dl-primary">Read More</a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="dl-card p-5 text-center">
+        <h2 class="h5 fw-bold">No recommendations yet</h2>
+        <p class="text-muted small mb-3">Pick a few books above or rate a few titles to unlock personalised picks.</p>
+        <a href="{% url 'library:explore' %}" class="btn btn-dl-primary btn-sm">Explore Books</a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if reader_dna and reader_dna.labels %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('forYouDnaChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const labels = JSON.parse(document.getElementById('forYouDnaLabels').textContent);
+    const scores = JSON.parse(document.getElementById('forYouDnaScores').textContent);
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Taste Share (%)',
+                data: scores,
+                backgroundColor: '#5B6C5D',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, max: 100 } }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

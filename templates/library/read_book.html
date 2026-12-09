@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Reading: {{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <a href="{% if book.is_personal %}{% url 'library:user_upload_pdf' %}{% else %}{% url 'library:book_detail' book.book_id %}{% endif %}" class="small text-decoration-none">
+            <i class="bi bi-arrow-left me-1"></i>Back
+        </a>
+        <h1 class="h4 fw-bold mb-0 mt-1">{{ book.title }}</h1>
+        {% if book.is_personal %}
+            <span class="badge text-bg-secondary small"><i class="bi bi-lock-fill me-1"></i>Personal Private Copy</span>
+        {% endif %}
+    </div>
+
+    <form method="post" class="d-flex flex-wrap align-items-end gap-2 card p-2 px-3 shadow-sm">
+        {% csrf_token %}
+        <div>
+            <label class="form-label small mb-0 text-muted" for="currentPageInput">Bookmark Page</label>
+            <input type="number" id="currentPageInput" name="current_page" class="form-control form-control-sm" style="width: 96px;" min="0" value="{{ history.current_page|default:1 }}">
+        </div>
+        <div>
+            <label class="form-label small mb-0 text-muted" for="progressPctInput">Progress (%)</label>
+            <input type="number" id="progressPctInput" name="progress_percentage" class="form-control form-control-sm" style="width: 90px;" min="0" max="100" value="{{ history.progress_percentage|default:0 }}">
+        </div>
+        <button type="submit" class="btn btn-sm btn-dl-primary">
+            <i class="bi bi-bookmark-check me-1"></i>Save Bookmark
+        </button>
+        <a href="{% url 'library:download_pdf' book.book_id %}" class="btn btn-sm btn-outline-secondary" title="Download PDF">
+            <i class="bi bi-download"></i>
+        </a>
+    </form>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <iframe
+            class="papr-reader-frame shadow-sm"
+            src="{% url 'library:download_pdf' book.book_id %}?inline=1#page={{ history.current_page|default:1 }}"
+            title="PDF Reader for {{ book.title }}">
+        </iframe>
+    </div>
+    <div class="col-lg-4">
+        <div class="dl-card p-3 mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h6 fw-bold mb-0"><i class="bi bi-highlighter me-1"></i>Save Highlight / Quote</h2>
+                <a href="{% url 'reading:highlights' %}" class="small text-decoration-none">Mood Board &rarr;</a>
+            </div>
+            <form method="post" action="{% url 'reading:add_highlight' book.book_id %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'library:read_book' book.book_id %}">
+                <div class="mb-2">
+                    <textarea name="quote_text" rows="3" class="form-control form-control-sm" placeholder="Paste or type a quote, note, or code snippet from this page..." required></textarea>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-4">
+                        <input type="number" name="page_number" class="form-control form-control-sm" min="1" value="{{ history.current_page|default:1 }}" placeholder="Page">
+                    </div>
+                    <div class="col-8">
+                        <input type="text" name="mood_tag" class="form-control form-control-sm" placeholder="Mood tag (e.g. Deep, Key Idea)">
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mb-2 small">
+                    {% for val, label in highlight_colors %}
+                        <label class="form-check-label d-flex align-items-center gap-1">
+                            <input type="radio" name="color" value="{{ val }}" {% if forloop.first %}checked{% endif %}>
+                            <span>{{ label|cut:"Warm "|cut:"Forest "|cut:"Muted "|cut:"Ink " }}</span>
+                        </label>
+                    {% endfor %}
+                </div>
+                <input type="text" name="note" class="form-control form-control-sm mb-2" placeholder="Optional personal note...">
+                <button type="submit" class="btn btn-sm btn-dl-primary w-100">
+                    <i class="bi bi-pin-angle me-1"></i>Save to Mood Board
+                </button>
+            </form>
+        </div>
+
+        <div class="dl-card p-3">
+            <h3 class="h6 fw-bold mb-2">Saved from this book ({{ highlights|length }})</h3>
+            {% for hl in highlights %}
+                <div class="papr-quote-card papr-quote-{{ hl.color }} border rounded p-2 mb-2 small">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold">{% if hl.page_number %}p. {{ hl.page_number }}{% endif %} {% if hl.mood_tag %}#{{ hl.mood_tag }}{% endif %}</span>
+                        <form method="post" action="{% url 'reading:delete_highlight' hl.highlight_id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'library:read_book' book.book_id %}">
+                            <button type="submit" class="btn btn-sm btn-link text-muted p-0"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                    </div>
+                    <div class="dl-serif">&ldquo;{{ hl.quote_text }}&rdquo;</div>
+                    {% if hl.note %}<div class="text-muted mt-1">{{ hl.note }}</div>{% endif %}
+                </div>
+            {% empty %}
+                <p class="small text-muted mb-0">No highlights saved for this book yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

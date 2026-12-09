@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Console &middot; Upload PDF{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <h1 class="h3 fw-bold mb-1">Digital PDF Library</h1>
+    <p class="text-muted small mb-0">Attach and manage readable PDF editions for your catalogue.</p>
+</div>
+{% include 'dashboard/_admin_nav.html' %}
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="dl-card p-4">
+            <h1 class="h4 fw-bold mb-2">Upload Legally Distributable PDF</h1>
+            <p class="text-muted small mb-3">Only verified <code>.pdf</code> files up to 15 MB are accepted. Files are stored securely with randomized UUID filenames.</p>
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-medium">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                        {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-dl-primary px-4">Upload PDF</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="dl-card p-4">
+            <h2 class="h5 fw-bold mb-3">Books with Uploaded PDFs</h2>
+            {% for b in books_with_pdf %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2 small">
+                    <a href="{% url 'library:book_detail' b.book_id %}" class="fw-semibold text-decoration-none">{{ b.title|truncatechars:42 }}</a>
+                    <a href="{% url 'library:download_pdf' b.book_id %}?inline=1" target="_blank" class="btn btn-sm btn-outline-primary">View PDF</a>
+                </div>
+            {% empty %}
+                <p class="small text-muted mb-0">No PDF files uploaded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

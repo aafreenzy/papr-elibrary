@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Welcome, {{ user.profile.full_name|default:user.username }}</h1>
+        <p class="text-muted small mb-0">Your live reading activity, saved collections, and personalized picks.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#quickLogModal">
+            <i class="bi bi-check2-circle me-1"></i>Already Read? Quick Log
+        </button>
+        <a href="{% url 'library:user_upload_pdf' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-file-earmark-arrow-up me-1"></i>My PDFs ({{ stats.personal_uploads_count }})
+        </a>
+        <a href="{% url 'library:explore' %}" class="btn btn-dl-primary btn-sm">Explore Books</a>
+        <a href="{% url 'recommendations:for_you' %}" class="btn btn-dl-teal btn-sm">All Recommendations</a>
+    </div>
+</div>
+
+<!-- Annual Reading Goal & Streak Tracker -->
+<div class="dl-card p-3 p-md-4 mb-4">
+    <div class="row align-items-center g-3">
+        <div class="col-md-8">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-bold"><i class="bi bi-bullseye me-2"></i>Annual Reading Goal</span>
+                <span class="small fw-semibold">{{ stats.goal_count }} / {{ stats.annual_goal }} books ({{ stats.goal_progress_pct }}%)</span>
+            </div>
+            <div class="progress" style="height: 10px; background-color: var(--dl-border);">
+                <div class="progress-bar" role="progressbar" style="width: {{ stats.goal_progress_pct }}%; background-color: var(--dl-secondary);" aria-valuenow="{{ stats.goal_progress_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+        <div class="col-md-4 d-flex justify-content-md-end align-items-center gap-3">
+            <div class="text-md-end">
+                <div class="small text-muted">Active Streak</div>
+                <div class="h5 fw-bold mb-0"><i class="bi bi-fire text-warning me-1"></i>{{ stats.streak_days }} day{{ stats.streak_days|pluralize }}</div>
+            </div>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-sm btn-outline-secondary">Edit Goal</a>
+        </div>
+    </div>
+</div>
+
+{% if reader_dna and reader_dna.labels %}
+<div class="dl-card p-3 p-md-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+        <div>
+            <h2 class="h6 fw-bold mb-0"><i class="bi bi-fingerprint me-1"></i>Reader DNA Profile</h2>
+            <p class="small text-muted mb-0">Top genre: <strong>{{ reader_dna.top_genre }}</strong> &bull; {{ reader_dna.total_signals }} reading &amp; rating signals</p>
+        </div>
+        <a href="{% url 'recommendations:for_you' %}" class="small text-decoration-none">Open Taste Matcher &rarr;</a>
+    </div>
+    <div style="height: 170px;">
+        <canvas id="dashboardDnaChart"></canvas>
+    </div>
+</div>
+{{ reader_dna.labels|json_script:"dashboardDnaLabels" }}
+{{ reader_dna.scores|json_script:"dashboardDnaScores" }}
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Currently Reading</div>
+            <div class="h4 fw-bold mb-0">{{ stats.currently_reading_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Completed</div>
+            <div class="h4 fw-bold mb-0">{{ stats.completed_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Saved Books</div>
+            <div class="h4 fw-bold mb-0">{{ stats.saved_books_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Reading Lists</div>
+            <div class="h4 fw-bold mb-0">{{ stats.lists_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Ratings Given</div>
+            <div class="h4 fw-bold mb-0">{{ stats.ratings_count }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-lg-2">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Avg Rating Given</div>
+            <div class="h4 fw-bold mb-0">{{ stats.avg_rating_given|default:"—" }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="dl-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Personalized Recommendations</h2>
+                <a href="{% url 'recommendations:for_you' %}" class="small text-decoration-none">See all &rarr;</a>
+            </div>
+            <div class="row g-3">
+                {% for rec in recommendations %}
+                    <div class="col-md-6">
+                        <div class="border rounded p-3 h-100 d-flex flex-column" style="background-color: var(--dl-surface);">
+                            <a href="{% url 'library:book_detail' rec.book.book_id %}" class="fw-bold text-decoration-none text-dark">{{ rec.book.title }}</a>
+                            <div class="small text-muted mb-2">
+                                {% for a in rec.book.authors.all %}{{ a.author_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                            </div>
+                            <div class="mt-auto d-flex justify-content-between align-items-center small">
+                                <span class="badge dl-badge-category">{% widthratio rec.hybrid_score 1 100 %}% Match</span>
+                                <a href="{% url 'library:book_detail' rec.book.book_id %}" class="text-decoration-none">Open</a>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-muted small">No recommendations yet. Explore books or select interests in your profile.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="dl-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h5 fw-bold mb-0">Currently Reading &amp; Recent Activity</h2>
+                <a href="{% url 'reading:history' %}" class="small text-decoration-none">Full history &rarr;</a>
+            </div>
+            {% for h in recently_accessed %}
+                <div class="border-bottom py-2 d-flex justify-content-between align-items-center gap-3">
+                    <div class="flex-grow-1">
+                        <a href="{% url 'library:book_detail' h.book.book_id %}" class="fw-semibold text-decoration-none text-dark">{{ h.book.title }}</a>
+                        <div class="progress mt-1" style="height: 6px; max-width: 240px;">
+                            <div class="progress-bar bg-primary" style="width: {{ h.progress_percentage }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="text-end small">
+                        <span class="badge bg-light text-dark border">{{ h.get_status_display }} ({{ h.progress_percentage }}%)</span>
+                    </div>
+                </div>
+            {% empty %}
+                <p class="text-muted small mb-0">No reading activity recorded yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="dl-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Recently Saved Books</h2>
+                <a href="{% url 'reading:lists' %}" class="small text-decoration-none">Lists</a>
+            </div>
+            {% for item in saved_items %}
+                <div class="border-bottom py-2 small">
+                    <a href="{% url 'library:book_detail' item.book.book_id %}" class="fw-semibold text-decoration-none">{{ item.book.title }}</a>
+                    <div class="text-muted">In: {{ item.reading_list.list_name }}</div>
+                </div>
+            {% empty %}
+                <p class="text-muted small mb-0">No books saved to lists yet.</p>
+            {% endfor %}
+        </div>
+
+        <div class="dl-card p-4">
+            <h2 class="h6 fw-bold mb-3">Top-Rated in Catalogue</h2>
+            {% for b in top_rated_books %}
+                <div class="border-bottom py-2 small d-flex justify-content-between align-items-center">
+                    <a href="{% url 'library:book_detail' b.book_id %}" class="fw-semibold text-decoration-none">{{ b.title|truncatechars:32 }}</a>
+                    <span class="badge bg-warning-subtle text-dark">{{ b.avg_rating|floatformat:1 }} ★</span>
+                </div>
+            {% empty %}
+                <p class="text-muted small mb-0">No rated books yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Already Read Quick-Log Modal -->
+<div class="modal fade" id="quickLogModal" tabindex="-1" aria-labelledby="quickLogModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" action="{% url 'reading:quick_log_read' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{% url 'dashboard:user_dashboard' %}">
+                <div class="modal-header">
+                    <h2 class="h5 modal-title fw-bold" id="quickLogModalLabel">Log a Book You Already Read</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="quickLogBook">Select Book</label>
+                        <select name="book_id" id="quickLogBook" class="form-select" required>
+                            <option value="">Choose a book from catalogue...</option>
+                            {% for b in quick_log_books %}
+                                <option value="{{ b.book_id }}">{{ b.title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold" for="quickLogRating">Your Rating (optional)</label>
+                        <select name="rating" id="quickLogRating" class="form-select">
+                            <option value="">No rating yet</option>
+                            <option value="5">5 ★ — Loved it</option>
+                            <option value="4">4 ★ — Really liked it</option>
+                            <option value="3">3 ★ — It was good</option>
+                            <option value="2">2 ★ — It was okay</option>
+                            <option value="1">1 ★ — Not for me</option>
+                        </select>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-semibold" for="quickLogReview">Short Note / Review (optional)</label>
+                        <textarea name="review_text" id="quickLogReview" class="form-control" rows="2" placeholder="What stood out to you?"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-dl-primary btn-sm">Mark as Read</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if reader_dna and reader_dna.labels %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const canvas = document.getElementById('dashboardDnaChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const labels = JSON.parse(document.getElementById('dashboardDnaLabels').textContent);
+    const scores = JSON.parse(document.getElementById('dashboardDnaScores').textContent);
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [{
+                label: 'Taste Share (%)',
+                data: scores,
+                backgroundColor: '#5B6C5D',
+                borderRadius: 6
+            }]
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, max: 100 } }
+        }
+    });
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}My Reviews{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-4">My Ratings &amp; Reviews ({{ reviews.count }})</h1>
+
+{% if reviews %}
+    <div class="row g-3">
+        {% for r in reviews %}
+            <div class="col-md-6">
+                <div class="dl-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">
+                                <a href="{% url 'library:book_detail' r.book.book_id %}" class="text-decoration-none">{{ r.book.title }}</a>
+                            </h2>
+                            <div class="small text-muted">Updated {{ r.updated_at|date:"M d, Y" }}</div>
+                        </div>
+                        <span class="badge bg-warning-subtle text-dark fs-6">{{ r.rating }} / 5 ★</span>
+                    </div>
+                    <p class="small mb-3">{{ r.review_text|default:"(Rating submitted without text review)" }}</p>
+                    <div class="mt-auto d-flex gap-2">
+                        <a href="{% url 'library:book_detail' r.book.book_id %}" class="btn btn-sm btn-outline-primary">Edit on Book Page</a>
+                        <form method="post" action="{% url 'reviews:delete_rating' r.rating_id %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'reviews:my_reviews' %}">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="dl-card p-5 text-center text-muted">
+        <p class="mb-2">You haven't reviewed any books yet.</p>
+        <a href="{% url 'library:explore' %}" class="btn btn-dl-primary btn-sm">Explore Catalogue</a>
+    </div>
+{% endif %}
+{% endblock %}

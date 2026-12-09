@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-3">
+    <div class="col-lg-10">
+        <div class="papr-auth-split row g-0 shadow-sm">
+            <div class="col-md-5 papr-auth-aside p-4 p-lg-5 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="badge rounded-pill text-bg-dark mb-3">papr. e-library</span>
+                    <h1 class="h3 dl-serif fw-bold mb-3">Your personal reading space.</h1>
+                    <p class="small text-muted mb-3">
+                        Build your library of books you have read, upload private PDFs, and get smart recommendations that evolve with every rating.
+                    </p>
+                    <ul class="list-unstyled small text-muted d-grid gap-2 mb-0">
+                        <li><i class="bi bi-check2-circle me-2 text-success"></i>70+ curated books across 14 genres</li>
+                        <li><i class="bi bi-check2-circle me-2 text-success"></i>Private PDF uploads &amp; in-browser reader</li>
+                        <li><i class="bi bi-check2-circle me-2 text-success"></i>Direct Open Library search &amp; import</li>
+                    </ul>
+                </div>
+                <div class="mt-4 pt-3 border-top small text-muted" style="border-color: var(--dl-border) !important;">
+                    <i class="bi bi-shield-check me-1"></i> Encrypted password storage &amp; private reading lists.
+                </div>
+            </div>
+            <div class="col-md-7 p-4 p-lg-5">
+                <h2 class="h4 fw-bold mb-1">Create your papr account</h2>
+                <p class="text-muted small mb-3">Start with Google or create an account with your email.</p>
+
+                <a href="{% url 'accounts:google_login' %}" class="btn papr-google-btn w-100 py-2 mb-3 d-flex align-items-center justify-content-center gap-2">
+                    <i class="bi bi-google"></i>
+                    <span>Sign up with Google</span>
+                </a>
+
+                <div class="d-flex align-items-center gap-2 my-3">
+                    <hr class="flex-grow-1 m-0">
+                    <span class="small text-muted">or</span>
+                    <hr class="flex-grow-1 m-0">
+                </div>
+
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold" for="{{ form.full_name.id_for_label }}">Full Name</label>
+                            {{ form.full_name }}
+                            {% for err in form.full_name.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold" for="{{ form.username.id_for_label }}">Username</label>
+                            {{ form.username }}
+                            {% for err in form.username.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold" for="{{ form.email.id_for_label }}">Email Address</label>
+                            {{ form.email }}
+                            {% for err in form.email.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold" for="{{ form.phone_number.id_for_label }}">Contact Number <span class="text-muted fw-normal">(optional)</span></label>
+                            {{ form.phone_number }}
+                            {% for err in form.phone_number.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold" for="{{ form.password1.id_for_label }}">Password</label>
+                            {{ form.password1 }}
+                            {% for err in form.password1.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold" for="{{ form.password2.id_for_label }}">Confirm Password</label>
+                            {{ form.password2 }}
+                            {% for err in form.password2.errors %}<div class="text-danger small mt-1">{{ err }}</div>{% endfor %}
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-dl-primary w-100 py-2 mt-4">Create Account &amp; Choose Interests</button>
+                </form>
+
+                <p class="text-center text-muted small mt-3 mb-0">
+                    Already have an account? <a href="{% url 'accounts:login' %}" class="fw-semibold">Sign in</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

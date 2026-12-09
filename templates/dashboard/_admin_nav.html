@@ -1,0 +1,53 @@
+<div class="dl-card p-2 mb-4">
+    <ul class="nav nav-pills flex-wrap gap-1 small">
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}"
+               style="{% if request.resolver_match.url_name == 'admin_dashboard' %}background-color: var(--dl-secondary); color: #F7F3EB;{% else %}color: var(--dl-text);{% endif %}"
+               href="{% url 'dashboard:admin_dashboard' %}">
+                <i class="bi bi-speedometer2 me-1"></i>Overview
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'manage_books' or request.resolver_match.url_name == 'book_create' or request.resolver_match.url_name == 'book_edit' %}active{% endif %}"
+               style="{% if request.resolver_match.url_name == 'manage_books' or request.resolver_match.url_name == 'book_create' or request.resolver_match.url_name == 'book_edit' %}background-color: var(--dl-secondary); color: #F7F3EB;{% else %}color: var(--dl-text);{% endif %}"
+               href="{% url 'library:manage_books' %}">
+                <i class="bi bi-bookshelf me-1"></i>Manage Books
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'upload_pdf' %}active{% endif %}"
+               style="{% if request.resolver_match.url_name == 'upload_pdf' %}background-color: var(--dl-secondary); color: #F7F3EB;{% else %}color: var(--dl-text);{% endif %}"
+               href="{% url 'library:upload_pdf' %}">
+                <i class="bi bi-file-earmark-pdf me-1"></i>Upload PDFs
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'manage_taxonomy' %}active{% endif %}"
+               style="{% if request.resolver_match.url_name == 'manage_taxonomy' %}background-color: var(--dl-secondary); color: #F7F3EB;{% else %}color: var(--dl-text);{% endif %}"
+               href="{% url 'library:manage_taxonomy' %}">
+                <i class="bi bi-tags me-1"></i>Authors &amp; Genres
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'moderate' %}active{% endif %}"
+               style="{% if request.resolver_match.url_name == 'moderate' %}background-color: var(--dl-secondary); color: #F7F3EB;{% else %}color: var(--dl-text);{% endif %}"
+               href="{% url 'reviews:moderate' %}">
+                <i class="bi bi-shield-check me-1"></i>Reviews
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'manage_users' %}active{% endif %}"
+               style="{% if request.resolver_match.url_name == 'manage_users' %}background-color: var(--dl-secondary); color: #F7F3EB;{% else %}color: var(--dl-text);{% endif %}"
+               href="{% url 'dashboard:manage_users' %}">
+                <i class="bi bi-people me-1"></i>Users
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'evaluation' %}active{% endif %}"
+               style="{% if request.resolver_match.url_name == 'evaluation' %}background-color: var(--dl-secondary); color: #F7F3EB;{% else %}color: var(--dl-text);{% endif %}"
+               href="{% url 'recommendations:evaluation' %}">
+                <i class="bi bi-graph-up me-1"></i>Insights
+            </a>
+        </li>
+    </ul>
+</div>

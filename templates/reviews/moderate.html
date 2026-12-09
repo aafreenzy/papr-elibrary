@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Console &middot; Reviews{% endblock %}
+
+{% block content %}
+<h1 class="h3 fw-bold mb-3">Review Moderation</h1>
+{% include 'dashboard/_admin_nav.html' %}
+<div class="dl-card overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Book</th>
+                    <th>User</th>
+                    <th>Rating</th>
+                    <th>Review</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reviews %}
+                    <tr>
+                        <td><a href="{% url 'library:book_detail' r.book.book_id %}" class="fw-semibold text-decoration-none">{{ r.book.title|truncatechars:35 }}</a></td>
+                        <td>{{ r.user.username }}</td>
+                        <td>{{ r.rating }}/5</td>
+                        <td>{{ r.review_text|truncatechars:60|default:"—" }}</td>
+                        <td>{% if r.is_approved %}<span class="badge bg-success">Visible</span>{% else %}<span class="badge bg-secondary">Hidden</span>{% endif %}</td>
+                        <td class="text-end">
+                            <form method="post" class="d-inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="rating_id" value="{{ r.rating_id }}">
+                                <button type="submit" name="action" value="toggle" class="btn btn-sm btn-outline-primary">
+                                    {% if r.is_approved %}Hide{% else %}Approve{% endif %}
+                                </button>
+                                <button type="submit" name="action" value="delete" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6" class="text-center py-4 text-muted">No reviews in the system.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

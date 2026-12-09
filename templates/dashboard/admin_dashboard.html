@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Console{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Admin Console</h1>
+        <p class="text-muted small mb-0">Manage your catalogue, digital files, members, reviews, and library insights in one place.</p>
+    </div>
+    <a href="{% url 'library:book_create' %}" class="btn btn-dl-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Add New Book</a>
+</div>
+
+{% include 'dashboard/_admin_nav.html' %}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Registered Users</div>
+            <div class="h3 fw-bold mb-0">{{ totals.users }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Total Books</div>
+            <div class="h3 fw-bold mb-0">{{ totals.books }}</div>
+            <div class="small text-muted">{{ totals.authors }} authors &middot; {{ totals.categories }} categories</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">Total Ratings</div>
+            <div class="h3 fw-bold mb-0">{{ totals.ratings }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="dl-card dl-stat-card p-3">
+            <div class="small text-muted">PDFs / API Imports</div>
+            <div class="h3 fw-bold mb-0">{{ totals.pdfs }} / {{ totals.api_imported }}</div>
+            <div class="small text-muted">{{ totals.external_links }} external links</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="dl-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Books per Category</h2>
+            <canvas id="categoryChart" height="140"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="dl-card p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Reading Progress Breakdown</h2>
+            <canvas id="statusChart" height="140"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="dl-card p-4">
+            <h2 class="h6 fw-bold mb-3">Most Popular Books</h2>
+            <div class="table-responsive">
+                <table class="table table-sm small mb-0">
+                    <thead><tr><th>Title</th><th>Ratings</th><th>Avg</th><th>Readers</th></tr></thead>
+                    <tbody>
+                        {% for b in popular_books %}
+                            <tr>
+                                <td><a href="{% url 'library:book_detail' b.book_id %}" class="text-decoration-none">{{ b.title|truncatechars:35 }}</a></td>
+                                <td>{{ b.rating_count }}</td>
+                                <td>{{ b.avg_rating|floatformat:2|default:"—" }}</td>
+                                <td>{{ b.reader_count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="dl-card p-4">
+            <h2 class="h6 fw-bold mb-3">Most Active Users &amp; Recent Imports</h2>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm small mb-0">
+                    <thead><tr><th>User</th><th>Ratings</th><th>Books Tracked</th></tr></thead>
+                    <tbody>
+                        {% for u in active_users %}
+                            <tr>
+                                <td>{{ u.username }}</td>
+                                <td>{{ u.rating_count }}</td>
+                                <td>{{ u.history_count }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <h3 class="h6 fw-bold mb-2">Recent API Imports</h3>
+            {% for log in recent_imports|slice:":5" %}
+                <div class="small border-top py-1 d-flex justify-content-between">
+                    <span>{{ log.external_identifier|truncatechars:32 }}</span>
+                    <span class="badge {% if log.status == 'success' %}bg-success{% elif log.status == 'duplicate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ log.status }}</span>
+                </div>
+            {% empty %}
+                <p class="small text-muted mb-0">No API imports yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{{ chart_data|json_script:"admin-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const raw = document.getElementById('admin-chart-data');
+    if (!raw || typeof Chart === 'undefined') return;
+    const data = JSON.parse(raw.textContent);
+
+    new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+            labels: data.category_labels,
+            datasets: [{
+                label: 'Books',
+                data: data.category_counts,
+                backgroundColor: '#B77B55'
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('statusChart'), {
+        type: 'doughnut',
+        data: {
+            labels: data.status_labels,
+            datasets: [{
+                data: data.status_counts,
+                backgroundColor: ['#D9CBB8', '#B77B55', '#34483D']
+            }]
+        },
+        options: { responsive: true }
+    });
+});
+</script>
+{% endblock %}
