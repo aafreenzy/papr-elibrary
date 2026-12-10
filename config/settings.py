@@ -24,6 +24,11 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+# Allow all Vercel deployment domains automatically
+VERCEL_URL = os.getenv('VERCEL_URL', '')
+if VERCEL_URL and VERCEL_URL not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(VERCEL_URL)
+
 # Application definition
 INSTALLED_APPS = [
     'django.contrib.admin',
