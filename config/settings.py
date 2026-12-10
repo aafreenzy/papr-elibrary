@@ -109,18 +109,13 @@ if DB_ENGINE == 'mysql':
         }
     }
 elif os.getenv('DATABASE_URL'):
-    import urllib.parse as _urlparse
-    _db_url = _urlparse.urlparse(os.environ['DATABASE_URL'])
+    import dj_database_url
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.postgresql',
-            'NAME': _db_url.path.lstrip('/'),
-            'USER': _db_url.username or '',
-            'PASSWORD': _db_url.password or '',
-            'HOST': _db_url.hostname or 'localhost',
-            'PORT': str(_db_url.port or 5432),
-            'OPTIONS': {'sslmode': 'require'} if 'sslmode=require' in (_db_url.query or '') else {},
-        }
+        'default': dj_database_url.config(
+            default=os.environ['DATABASE_URL'],
+            conn_max_age=600,
+            ssl_require=True,
+        )
     }
 else:
     DATABASES = {
@@ -161,7 +156,9 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_SSL_REDIRECT = os.getenv('DJANGO_SECURE_SSL_REDIRECT', 'True').lower() in ('true', '1', 'yes')
+    # Vercel handles HTTPS termination — never redirect internally or it loops
+    SECURE_SSL_REDIRECT = False
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 
