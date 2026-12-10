@@ -1,0 +1,4 @@
+# Additional dependency for local development with MySQL 8.x
+# Install with: pip install -r requirements-local.txt
+-r requirements.txt
+mysqlclient>=2.2.4

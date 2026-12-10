@@ -1,6 +1,8 @@
 # Python Dependencies for Digital Library with Hybrid Recommendation System
+# mysqlclient is intentionally excluded — not available on Vercel serverless.
+# Use DB_ENGINE=mysql only in local dev with mysqlclient installed separately.
+# Production (Vercel) uses PostgreSQL via DATABASE_URL + psycopg2-binary.
 Django>=5.1,<5.3
-mysqlclient>=2.2.4
 python-dotenv>=1.0.1
 requests>=2.32.0
 Pillow>=10.4.0
