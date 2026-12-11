@@ -27,6 +27,28 @@ if os.getenv('VERCEL'):
     except Exception as exc:
         logger.warning('migrate failed: %s', exc)
 
+if os.getenv('RENDER'):
+    # On Render, run migrate + seed on cold start if DB is empty
+    try:
+        from django.core.management import call_command
+        call_command('migrate', '--noinput', verbosity=0)
+        logger.info('migrate: OK')
+    except Exception as exc:
+        logger.warning('migrate failed: %s', exc)
+
+    try:
+        from django.contrib.auth import get_user_model
+        User = get_user_model()
+        if User.objects.count() == 0:
+            from django.core.management import call_command
+            call_command('seed_data', verbosity=0)
+            call_command('create_superuser_if_none', verbosity=0)
+            logger.info('seed_data + create_superuser_if_none: OK')
+        else:
+            logger.info('DB already has users — skipping seed.')
+    except Exception as exc:
+        logger.warning('seed/superuser on startup failed: %s', exc)
+
     try:
         from django.core.management import call_command
         call_command('collectstatic', '--noinput', '--clear', verbosity=0)
