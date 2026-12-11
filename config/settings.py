@@ -114,7 +114,7 @@ elif os.getenv('DATABASE_URL'):
         'default': dj_database_url.config(
             default=os.environ['DATABASE_URL'],
             conn_max_age=600,
-            ssl_require=True,
+            ssl_require='sslmode' in os.environ.get('DATABASE_URL', ''),
         )
     }
 else:
@@ -170,8 +170,10 @@ USE_TZ = True
 
 # Static and Media files
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'static']
+_static_dir = BASE_DIR / 'static'
+STATICFILES_DIRS = [_static_dir] if _static_dir.exists() else []
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
