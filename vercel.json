@@ -1,15 +1,15 @@
 {
   "version": 2,
-  "builds": [
-    {
-      "src": "config/wsgi.py",
-      "use": "@vercel/python",
-      "config": {
-        "maxLambdaSize": "50mb",
-        "runtime": "python3.11"
-      }
+  "framework": null,
+  "installCommand": "pip install -r requirements.txt",
+  "buildCommand": "bash build_files.sh",
+  "outputDirectory": "staticfiles",
+  "functions": {
+    "config/wsgi.py": {
+      "runtime": "python3.11",
+      "maxDuration": 30
     }
-  ],
+  },
   "routes": [
     {
       "src": "/static/(.*)",
@@ -19,6 +19,5 @@
       "src": "/(.*)",
       "dest": "config/wsgi.py"
     }
-  ],
-  "buildCommand": "bash build_files.sh"
+  ]
 }
