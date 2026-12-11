@@ -121,7 +121,7 @@ class LibraryCatalogueAPIPDFTests(TestCase):
         }
         mock_get.return_value = mock_resp
 
-        self.client.login(username='reader1', password='ValidPassword123!')
+        self.client.login(username='admin1', password='AdminPassword123!')
         resp = self.client.get(reverse('library:api_import'), {
             'query': 'Clean Architecture',
             'search_type': 'title',
@@ -157,7 +157,7 @@ class LibraryCatalogueAPIPDFTests(TestCase):
 
     @patch('library.services.requests.Session.get', side_effect=requests.Timeout('Read timed out'))
     def test_open_library_timeout_graceful_fallback(self, mock_get):
-        self.client.login(username='reader1', password='ValidPassword123!')
+        self.client.login(username='admin1', password='AdminPassword123!')
         resp = self.client.get(reverse('library:api_import'), {
             'query': 'Any Book',
             'search_type': 'title',

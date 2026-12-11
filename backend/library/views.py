@@ -209,7 +209,7 @@ def download_book_pdf(request, book_id):
     )
 
 
-@login_required
+@admin_required
 def api_import_view(request):
     """Search Open Library API and import selected metadata into the relational database."""
     search_form = OpenLibrarySearchForm(request.GET or None)
@@ -355,7 +355,10 @@ def book_edit(request, book_id):
             updated_book = _save_book_with_relations(form)
             new_pdf_path = updated_book.pdf_file.path if updated_book.pdf_file else None
             if old_pdf_path and old_pdf_path != new_pdf_path and Path(old_pdf_path).is_file():
-                Path(old_pdf_path).unlink(missing_ok=True)
+                try:
+                    Path(old_pdf_path).unlink(missing_ok=True)
+                except (PermissionError, OSError):
+                    pass
             messages.success(request, f'Updated "{updated_book.title}".')
             return redirect('library:manage_books')
     else:

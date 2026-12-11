@@ -4,7 +4,14 @@ On Vercel, migrations and collectstatic run on first cold start.
 """
 
 import os
+import sys
 import logging
+from pathlib import Path
+
+# Add backend/ to path so Django apps are importable
+backend_dir = Path(__file__).resolve().parent.parent
+if str(backend_dir) not in sys.path:
+    sys.path.insert(0, str(backend_dir))
 
 from django.core.wsgi import get_wsgi_application
 

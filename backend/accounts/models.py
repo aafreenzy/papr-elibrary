@@ -35,6 +35,17 @@ class User(AbstractUser):
         return f'{self.username} ({self.role})'
 
 
+# Auto-create UserProfile for every new User (including superusers created via createsuperuser)
+from django.db.models.signals import post_save  # noqa: E402
+from django.dispatch import receiver  # noqa: E402
+
+
+@receiver(post_save, sender=User)
+def _auto_create_user_profile(sender, instance, created, **kwargs):
+    if created:
+        UserProfile.objects.get_or_create(user=instance)
+
+
 class UserProfile(models.Model):
     """Extended profile details linked 1:1 to a user."""
 

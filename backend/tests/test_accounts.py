@@ -22,7 +22,7 @@ class AccountsAuthAndProfileTests(TestCase):
             password='ValidPassword123!',
             role=User.Role.READER,
         )
-        UserProfile.objects.create(user=self.reader, full_name='Existing Reader')
+        UserProfile.objects.update_or_create(user=self.reader, defaults={'full_name': 'Existing Reader'})
 
         self.admin = User.objects.create_user(
             username='libadmin',

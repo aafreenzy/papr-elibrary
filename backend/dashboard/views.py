@@ -68,7 +68,8 @@ def user_dashboard(request):
     goal_progress_pct = min(100, round((goal_count / annual_goal) * 100)) if annual_goal else 0
 
     activity_dates = {
-        dt.date() for dt in histories.values_list('last_accessed', flat=True) if dt
+        dt.astimezone(timezone.get_current_timezone()).date()
+        for dt in histories.values_list('last_accessed', flat=True) if dt
     }
     streak_days = 0
     check_day = timezone.localdate()

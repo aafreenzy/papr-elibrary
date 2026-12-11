@@ -29,7 +29,11 @@ def submit_or_update_rating(request, book_id):
         for errs in form.errors.values():
             messages.error(request, errs[0])
 
-    return redirect(request.POST.get('next') or 'library:book_detail', book_id=book.book_id) if not request.POST.get('next') else redirect(request.POST.get('next'))
+    # BUG FIX: original ternary passed book_id kwarg even when next_url was a full path string
+    next_url = request.POST.get('next')
+    if next_url:
+        return redirect(next_url)
+    return redirect('library:book_detail', book_id=book.book_id)
 
 
 @login_required

@@ -86,9 +86,11 @@ class EndToEndWorkflowTests(TestCase):
         user = User.objects.get(username='e2e_student')
         self.assertEqual(UserInterest.objects.filter(user=user).count(), 1)
 
-        # 3. Explore books & import via Open Library
+        # 3. Explore books & import via Open Library (admin action)
         self.assertEqual(client.get(reverse('library:explore')).status_code, 200)
-        client.post(reverse('library:api_import'), {
+        admin_client = Client()
+        admin_client.force_login(self.admin)
+        admin_client.post(reverse('library:api_import'), {
             'provider': Book.Source.OPEN_LIBRARY,
             'external_id': '/works/OL99999W',
             'title': 'SQL Tuning Handbook',

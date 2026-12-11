@@ -5,9 +5,9 @@ echo "=== Installing Python dependencies ==="
 pip install -r requirements.txt
 
 echo "=== Collecting static files ==="
-python manage.py collectstatic --noinput --clear
+python backend/manage.py collectstatic --noinput --clear
 
 echo "=== Running database migrations ==="
-python manage.py migrate --noinput
+python backend/manage.py migrate --noinput
 
 echo "=== Build complete ==="

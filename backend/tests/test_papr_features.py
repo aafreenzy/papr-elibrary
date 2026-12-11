@@ -56,7 +56,7 @@ class PAPRPlatformTests(TestCase):
             email='sam@example.com',
             password='StrongPass!234',
         )
-        UserProfile.objects.create(user=user, full_name='Sam Reader', onboarding_completed=True)
+        UserProfile.objects.update_or_create(user=user, defaults={'full_name': 'Sam Reader', 'onboarding_completed': True})
         resp = self.client.post(reverse('accounts:login'), {
             'username': 'sam@example.com',
             'password': 'StrongPass!234',
@@ -103,7 +103,7 @@ class PAPRPlatformTests(TestCase):
 
     def test_onboarding_saves_preferences_and_goal_and_powers_recommendations(self):
         user = User.objects.create_user(username='onboardu', email='onboard@example.com', password='StrongPass!234')
-        UserProfile.objects.create(user=user, full_name='Onboard User')
+        UserProfile.objects.update_or_create(user=user, defaults={'full_name': 'Onboard User'})
         self.client.force_login(user)
 
         cats = list(Category.objects.all()[:2])
@@ -124,8 +124,8 @@ class PAPRPlatformTests(TestCase):
     def test_personal_pdf_upload_is_private_to_owner_and_readable(self):
         owner = User.objects.create_user(username='pdfowner', email='owner@example.com', password='StrongPass!234')
         other = User.objects.create_user(username='otheruser', email='other@example.com', password='StrongPass!234')
-        UserProfile.objects.create(user=owner, onboarding_completed=True)
-        UserProfile.objects.create(user=other, onboarding_completed=True)
+        UserProfile.objects.update_or_create(user=owner, defaults={'onboarding_completed': True})
+        UserProfile.objects.update_or_create(user=other, defaults={'onboarding_completed': True})
 
         self.client.force_login(owner)
         pdf_file = SimpleUploadedFile('notes.pdf', _make_valid_pdf_bytes(), content_type='application/pdf')
@@ -163,7 +163,7 @@ class PAPRPlatformTests(TestCase):
 
     def test_quick_log_already_read_marks_completed_and_saves_rating(self):
         user = User.objects.create_user(username='quicklogger', email='quick@example.com', password='StrongPass!234')
-        UserProfile.objects.create(user=user, onboarding_completed=True)
+        UserProfile.objects.update_or_create(user=user, defaults={'onboarding_completed': True})
         book = Book.objects.filter(is_personal=False).first()
 
         self.client.force_login(user)

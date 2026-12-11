@@ -4,13 +4,25 @@ Configured for MySQL 8.x (InnoDB, utf8mb4) and environment-based secrets.
 """
 
 import os
+import sys
 from pathlib import Path
 from dotenv import load_dotenv
 
+# backend/config/settings.py  →  BASE_DIR = backend/
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load environment variables from .env file in project root
-load_dotenv(BASE_DIR / '.env')
+# Project root is one level above backend/
+ROOT_DIR = BASE_DIR.parent
+
+# frontend/ sits at project root
+FRONTEND_DIR = ROOT_DIR / 'frontend'
+
+# Ensure backend/ is on sys.path so all Django apps are importable
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+# Load environment variables from .env at project root
+load_dotenv(ROOT_DIR / '.env')
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', '')
 if not SECRET_KEY:
@@ -66,7 +78,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [BASE_DIR / 'templates'],
+        'DIRS': [FRONTEND_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -121,7 +133,7 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
+            'NAME': ROOT_DIR / 'db.sqlite3',
             'OPTIONS': {
                 'timeout': 20,
             },
@@ -170,13 +182,13 @@ USE_TZ = True
 
 # Static and Media files
 STATIC_URL = '/static/'
-_static_dir = BASE_DIR / 'static'
+_static_dir = FRONTEND_DIR / 'static'
 STATICFILES_DIRS = [_static_dir] if _static_dir.exists() else []
-STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATIC_ROOT = ROOT_DIR / 'staticfiles'
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_ROOT = ROOT_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
