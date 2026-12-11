@@ -46,7 +46,6 @@
 [data-theme="dark"] .form-control::placeholder {
     color: var(--dl-muted);
 }
-
 [data-theme="dark"] .table {
     color: var(--dl-text);
     --bs-table-bg: transparent;
@@ -552,4 +551,180 @@ footer.dl-footer {
 .papr-quote-slate {
     border-left-color: #6B7B8C;
     background: linear-gradient(135deg, rgba(107, 123, 140, 0.10), transparent);
+}
+
+/* =====================================================================
+   DARK MODE CONTRAST FIXES — inputs, selects, focus states, dropdowns
+   ===================================================================== */
+
+/* Light mode focus — keep white background */
+.form-control:focus,
+.form-select:focus {
+    background-color: #FFFFFF;
+    color: #252923;
+    border-color: var(--dl-primary);
+    box-shadow: 0 0 0 0.2rem rgba(183, 123, 85, 0.22);
+}
+
+/* Dark mode — inputs readable at rest */
+[data-theme="dark"] .form-control,
+[data-theme="dark"] .form-select,
+[data-theme="dark"] textarea.form-control,
+[data-theme="dark"] input.form-control {
+    background-color: #2A2E36 !important;
+    color: #ECE8DF !important;
+    border-color: #454B56 !important;
+}
+
+/* Dark mode — placeholder text legible */
+[data-theme="dark"] .form-control::placeholder,
+[data-theme="dark"] textarea.form-control::placeholder {
+    color: #9BA0A6 !important;
+    opacity: 1;
+}
+
+/* Dark mode — focus state stays dark, highlighted border */
+[data-theme="dark"] .form-control:focus,
+[data-theme="dark"] .form-select:focus,
+[data-theme="dark"] textarea.form-control:focus,
+[data-theme="dark"] input.form-control:focus {
+    background-color: #313640 !important;
+    color: #F5F1EA !important;
+    border-color: var(--dl-primary) !important;
+    box-shadow: 0 0 0 0.2rem rgba(212, 149, 106, 0.30) !important;
+}
+
+/* Dark mode — select option text (browser-rendered, best effort) */
+[data-theme="dark"] .form-select option {
+    background-color: #22252A;
+    color: #ECE8DF;
+}
+
+/* Dark mode — input-group addons */
+[data-theme="dark"] .input-group-text {
+    background-color: #2A2E36;
+    color: #ECE8DF;
+    border-color: #454B56;
+}
+
+/* Dark mode — checkboxes and radio buttons */
+[data-theme="dark"] .form-check-input {
+    background-color: #2A2E36;
+    border-color: #454B56;
+}
+
+[data-theme="dark"] .form-check-input:checked {
+    background-color: var(--dl-primary);
+    border-color: var(--dl-primary);
+}
+
+[data-theme="dark"] .form-check-label {
+    color: #ECE8DF;
+}
+
+/* Dark mode — range inputs */
+[data-theme="dark"] .form-range::-webkit-slider-thumb {
+    background-color: var(--dl-primary);
+}
+
+/* Dark mode — dropdown menus */
+[data-theme="dark"] .dropdown-menu {
+    background-color: #22252A;
+    border-color: #454B56;
+}
+
+[data-theme="dark"] .dropdown-item {
+    color: #ECE8DF;
+}
+
+[data-theme="dark"] .dropdown-item:hover,
+[data-theme="dark"] .dropdown-item:focus {
+    background-color: #2A2E36;
+    color: #F5F1EA;
+}
+
+/* Dark mode — modal contrast */
+[data-theme="dark"] .modal-header,
+[data-theme="dark"] .modal-body,
+[data-theme="dark"] .modal-footer {
+    background-color: var(--dl-surface);
+    color: var(--dl-text);
+    border-color: var(--dl-border);
+}
+
+/* Dark mode — alert boxes */
+[data-theme="dark"] .alert-info {
+    background-color: rgba(127, 168, 147, 0.15);
+    color: #A8C9B8;
+    border-color: rgba(127, 168, 147, 0.3);
+}
+
+[data-theme="dark"] .alert-warning {
+    background-color: rgba(212, 149, 106, 0.15);
+    color: #E4B48A;
+    border-color: rgba(212, 149, 106, 0.3);
+}
+
+[data-theme="dark"] .alert-danger {
+    background-color: rgba(220, 80, 80, 0.15);
+    color: #F0A0A0;
+    border-color: rgba(220, 80, 80, 0.3);
+}
+
+[data-theme="dark"] .alert-success {
+    background-color: rgba(80, 180, 100, 0.15);
+    color: #90D4A0;
+    border-color: rgba(80, 180, 100, 0.3);
+}
+
+/* Dark mode — progress bars background */
+[data-theme="dark"] .progress {
+    background-color: #2A2E36;
+}
+
+/* Dark mode — nav tabs */
+[data-theme="dark"] .nav-tabs .nav-link {
+    color: var(--dl-muted);
+    border-color: transparent;
+}
+
+[data-theme="dark"] .nav-tabs .nav-link:hover {
+    color: var(--dl-text);
+    border-color: var(--dl-border);
+}
+
+[data-theme="dark"] .nav-tabs .nav-link.active {
+    background-color: var(--dl-surface);
+    color: var(--dl-text);
+    border-color: var(--dl-border) var(--dl-border) var(--dl-surface);
+}
+
+/* Dark mode — badges */
+[data-theme="dark"] .badge.bg-secondary {
+    background-color: #3A3F48 !important;
+    color: #ECE8DF !important;
+}
+
+/* Dark mode — close button */
+[data-theme="dark"] .btn-close {
+    filter: invert(1);
+}
+
+/* Dark mode — horizontal rules */
+[data-theme="dark"] hr {
+    border-color: var(--dl-border);
+    opacity: 1;
+}
+
+/* Dark mode — text in cards that Bootstrap forces dark */
+[data-theme="dark"] .card-title,
+[data-theme="dark"] .card-text,
+[data-theme="dark"] .card-subtitle {
+    color: var(--dl-text);
+}
+
+/* Dark mode — small muted labels above inputs */
+[data-theme="dark"] label.form-label,
+[data-theme="dark"] .form-label {
+    color: #C8C4BB;
 }
