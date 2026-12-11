@@ -10,13 +10,19 @@ from recommendations.engine import HybridRecommender
 def _get_db_info():
     """Return active database vendor and version string."""
     vendor = connection.vendor
-    with connection.cursor() as cursor:
-        if vendor == 'sqlite':
-            cursor.execute('SELECT sqlite_version()')
-            version = f'SQLite {cursor.fetchone()[0]}'
-        else:
-            cursor.execute('SELECT VERSION()')
-            version = f'MySQL {cursor.fetchone()[0]}'
+    try:
+        with connection.cursor() as cursor:
+            if vendor == 'sqlite':
+                cursor.execute('SELECT sqlite_version()')
+                version = f'SQLite {cursor.fetchone()[0]}'
+            elif vendor == 'postgresql':
+                cursor.execute('SELECT version()')
+                version = f'PostgreSQL {cursor.fetchone()[0].split()[1]}'
+            else:
+                cursor.execute('SELECT VERSION()')
+                version = f'MySQL {cursor.fetchone()[0]}'
+    except Exception:
+        version = vendor.capitalize()
     return vendor, version
 
 
