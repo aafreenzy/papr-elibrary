@@ -4,42 +4,49 @@
 
 {% block content %}
 <div class="row justify-content-center py-3">
-    <div class="col-lg-8">
-        <div class="card p-4 p-md-5 shadow-sm">
-            <span class="badge rounded-pill text-bg-secondary align-self-start mb-2">Step 1 of 1 &middot; Personalization</span>
+    <div class="col-lg-7 col-xl-6">
+        <div class="dl-card p-4 p-md-5">
+
+            <span class="badge rounded-pill text-bg-secondary align-self-start mb-3 d-inline-block">Step 1 of 1 &middot; Personalization</span>
             <h1 class="h3 fw-bold mb-2">What do you enjoy reading?</h1>
             <p class="text-muted small mb-4">
-                Select genres you like and set an annual reading goal. papr uses these preferences to suggest books right away—and adapts as you rate and log reads.
+                Select genres you like and set an annual reading goal. papr uses these preferences to suggest books right away — and adapts as you rate and log reads.
             </p>
 
             <form method="post">
                 {% csrf_token %}
-                <div class="mb-4">
-                    <label class="form-label fw-semibold mb-2">Choose Favorite Genres</label>
-                    <div class="papr-genre-grid-wrap">
-                        <div class="row g-2">
+
+                <label class="form-label fw-semibold mb-2 d-block">Choose Favorite Genres</label>
+                <div class="papr-genre-grid-wrap mb-4">
+                    <div class="row g-2">
                         {% for checkbox in interests_form.categories %}
-                            <div class="col-sm-6 col-md-4">
+                            <div class="col-6 col-md-4">
                                 <label class="papr-genre-check">
                                     {{ checkbox.tag }}
                                     <span>{{ checkbox.choice_label }}</span>
                                 </label>
                             </div>
                         {% endfor %}
-                        </div>
                     </div>
                 </div>
 
-                <div class="mb-4" style="max-width: 260px;">
-                    <label class="form-label fw-semibold" for="annualGoalInput">Annual Reading Goal (books/year)</label>
-                    <input type="number" id="annualGoalInput" name="annual_reading_goal" class="form-control" min="1" max="365" value="{{ profile.annual_reading_goal|default:12 }}">
+                <div class="mb-4" style="max-width: 240px;">
+                    <label class="form-label fw-semibold" for="annualGoalInput">Annual Reading Goal <span class="text-muted fw-normal">(books / year)</span></label>
+                    <input type="number" id="annualGoalInput" name="annual_reading_goal"
+                           class="form-control" min="1" max="365"
+                           value="{{ profile.annual_reading_goal|default:12 }}">
                 </div>
 
                 <div class="d-flex flex-wrap gap-2">
-                    <button type="submit" class="btn btn-dl-primary px-4">Save &amp; See Recommendations</button>
-                    <a href="{% url 'dashboard:user_dashboard' %}" class="btn btn-outline-secondary">Skip for now</a>
+                    <button type="submit" class="btn btn-dl-primary px-4 fw-medium">
+                        Save &amp; See Recommendations
+                    </button>
+                    <a href="{% url 'dashboard:user_dashboard' %}" class="btn btn-outline-secondary">
+                        Skip for now
+                    </a>
                 </div>
             </form>
+
         </div>
     </div>
 </div>
