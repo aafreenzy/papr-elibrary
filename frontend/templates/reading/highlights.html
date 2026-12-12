@@ -1,141 +1,176 @@
 {% extends 'base.html' %}
-
-{% block title %}Highlights &amp; Mood Board{% endblock %}
+{% block title %}Mood Board{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+
+<div class="d-flex flex-wrap justify-content-between align-items-start mb-4 gap-3">
     <div>
-        <h1 class="h3 fw-bold mb-1">Highlights &amp; Book Mood Board</h1>
-        <p class="text-muted small mb-0">Collect favorite quotes, code snippets, notes, and aesthetic mood tags from every book you read.</p>
+        <h1 class="h3 fw-bold mb-1">Mood Board</h1>
+        <p class="text-muted small mb-0">Pin quotes, passages and notes from every book you read.</p>
     </div>
-    <a href="{% url 'library:user_upload_pdf' %}" class="btn btn-dl-primary btn-sm">
-        <i class="bi bi-file-earmark-arrow-up me-1"></i>Upload &amp; Read PDF
-    </a>
+    <button class="btn btn-dl-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#addHighlightPanel" aria-expanded="false">
+        <i class="bi bi-plus-lg me-1"></i>Add a Highlight
+    </button>
 </div>
 
-<div class="row g-4">
-    <div class="col-lg-4">
-        <div class="dl-card p-3 p-md-4 mb-4">
-            <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle me-1"></i>Pin a Quote or Snippet</h2>
-            <form method="post" action="" id="moodboardQuickAddForm">
-                {% csrf_token %}
-                <div class="mb-2">
-                    <label class="form-label small fw-semibold" for="mbBookSelect">Book</label>
-                    <select id="mbBookSelect" class="form-select form-select-sm" required>
-                        <option value="">Choose a book...</option>
+{# ── Quick-add panel (collapsible) ── #}
+<div class="collapse mb-4" id="addHighlightPanel">
+    <div class="dl-card p-4">
+        <h2 class="h6 fw-bold mb-3"><i class="bi bi-pin-angle me-1"></i>Pin a Quote or Snippet</h2>
+        <form method="post" action="" id="moodboardQuickAddForm">
+            {% csrf_token %}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="mbBookSelect">Book <span class="text-danger">*</span></label>
+                    <select id="mbBookSelect" name="_book" class="form-select" required>
+                        <option value="">Choose a book…</option>
                         {% for b in user_books %}
-                            <option value="{% url 'reading:add_highlight' b.book_id %}">{{ b.title|truncatechars:42 }}</option>
+                            <option value="{% url 'reading:add_highlight' b.book_id %}">{{ b.title|truncatechars:50 }}</option>
                         {% endfor %}
                     </select>
                 </div>
-                <div class="mb-2">
-                    <label class="form-label small fw-semibold" for="mbQuote">Quote / Highlight / Code</label>
-                    <textarea id="mbQuote" name="quote_text" rows="3" class="form-control form-control-sm" placeholder="Paste a memorable passage or code snippet..." required></textarea>
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="mbMood">Mood Tag</label>
+                    <input id="mbMood" type="text" name="mood_tag" maxlength="40" class="form-control" placeholder="Inspiring, Cozy, Deep…">
                 </div>
-                <div class="row g-2 mb-2">
-                    <div class="col-5">
-                        <label class="form-label small fw-semibold" for="mbPage">Page</label>
-                        <input id="mbPage" type="number" name="page_number" min="1" class="form-control form-control-sm" placeholder="e.g. 42">
-                    </div>
-                    <div class="col-7">
-                        <label class="form-label small fw-semibold" for="mbMood">Mood Tag</label>
-                        <input id="mbMood" type="text" name="mood_tag" class="form-control form-control-sm" placeholder="Inspiring, Cozy, Deep...">
-                    </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold" for="mbQuote">Quote / Highlight <span class="text-danger">*</span></label>
+                    <textarea id="mbQuote" name="quote_text" rows="3" class="form-control" placeholder="Paste a memorable passage…" required></textarea>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold">Card Color</label>
-                    <div class="d-flex gap-2">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold" for="mbNote">Your Note (optional)</label>
+                    <input id="mbNote" type="text" name="note" class="form-control" placeholder="Why did this stand out?">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold" for="mbPage">Page</label>
+                    <input id="mbPage" type="number" name="page_number" min="1" class="form-control" placeholder="42">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold d-block mb-2">Card Color</label>
+                    <div class="d-flex gap-3 mt-1">
                         {% for val, label in color_choices %}
-                            <label class="form-check-label small d-flex align-items-center gap-1">
-                                <input type="radio" name="color" value="{{ val }}" {% if forloop.first %}checked{% endif %}>
-                                <span>{{ label|cut:"Warm "|cut:"Forest "|cut:"Muted "|cut:"Ink " }}</span>
-                            </label>
+                        <label class="papr-color-swatch" title="{{ label }}">
+                            <input type="radio" name="color" value="{{ val }}" {% if forloop.first %}checked{% endif %}>
+                            <span class="papr-color-dot papr-color-dot-{{ val }}"></span>
+                            <span class="papr-color-label">{{ label|cut:"Warm "|cut:"Forest "|cut:"Muted "|cut:"Ink " }}</span>
+                        </label>
                         {% endfor %}
                     </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label small fw-semibold" for="mbNote">Personal Note (optional)</label>
-                    <input id="mbNote" type="text" name="note" class="form-control form-control-sm" placeholder="Why did this stand out?">
+                <div class="col-12">
+                    <button type="submit" class="btn btn-dl-primary px-4">
+                        <i class="bi bi-pin-angle me-1"></i>Pin to Board
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary ms-2" data-bs-toggle="collapse" data-bs-target="#addHighlightPanel">
+                        Cancel
+                    </button>
                 </div>
-                <button type="submit" class="btn btn-dl-primary btn-sm w-100">
-                    <i class="bi bi-pin-angle me-1"></i>Pin to Mood Board
-                </button>
-            </form>
-        </div>
-
-        {% if all_moods %}
-        <div class="dl-card p-3">
-            <h3 class="h6 fw-bold mb-2">Filter by Mood</h3>
-            <div class="d-flex flex-wrap gap-2">
-                <a href="{% url 'reading:highlights' %}" class="btn btn-sm {% if not mood_filter %}btn-dl-primary{% else %}btn-outline-secondary{% endif %}">All</a>
-                {% for mood in all_moods %}
-                    <a href="?mood={{ mood|urlencode }}" class="btn btn-sm {% if mood_filter|lower == mood|lower %}btn-dl-primary{% else %}btn-outline-secondary{% endif %}">#{{ mood }}</a>
-                {% endfor %}
             </div>
-        </div>
-        {% endif %}
-    </div>
-
-    <div class="col-lg-8">
-        {% if highlights %}
-            <div class="row g-3">
-                {% for hl in highlights %}
-                    <div class="col-md-6">
-                        <div class="dl-card papr-quote-card papr-quote-{{ hl.color }} p-3 h-100 d-flex flex-column">
-                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                <div class="d-flex flex-wrap gap-1">
-                                    {% if hl.mood_tag %}
-                                        <span class="badge dl-badge-category">#{{ hl.mood_tag }}</span>
-                                    {% endif %}
-                                    {% if hl.page_number %}
-                                        <span class="badge bg-light text-dark border">p. {{ hl.page_number }}</span>
-                                    {% endif %}
-                                </div>
-                                <form method="post" action="{% url 'reading:delete_highlight' hl.highlight_id %}">
-                                    {% csrf_token %}
-                                    <button type="submit" class="btn btn-sm btn-link text-muted p-0" title="Remove highlight"><i class="bi bi-trash"></i></button>
-                                </form>
-                            </div>
-                            <blockquote class="dl-serif mb-2 flex-grow-1" style="font-size: 0.98rem;">
-                                &ldquo;{{ hl.quote_text }}&rdquo;
-                            </blockquote>
-                            {% if hl.note %}
-                                <p class="small text-muted mb-2"><i class="bi bi-chat-left-text me-1"></i>{{ hl.note }}</p>
-                            {% endif %}
-                            <div class="pt-2 border-top d-flex justify-content-between align-items-center small" style="border-color: var(--dl-border) !important;">
-                                <a href="{% url 'library:book_detail' hl.book.book_id %}" class="fw-semibold text-decoration-none">{{ hl.book.title|truncatechars:32 }}</a>
-                                {% if hl.book.pdf_file %}
-                                    <a href="{% url 'library:read_book' hl.book.book_id %}" class="text-decoration-none small">Open PDF &rarr;</a>
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                {% endfor %}
-            </div>
-        {% else %}
-            <div class="dl-card p-5 text-center">
-                <i class="bi bi-quote fs-1 text-muted mb-2 d-block"></i>
-                <h2 class="h5 fw-bold">Your Mood Board is empty</h2>
-                <p class="text-muted small mb-0">Pin quotes or code snippets while reading any PDF or directly from the form on the left.</p>
-            </div>
-        {% endif %}
+        </form>
     </div>
 </div>
+
+{# ── Mood filters ── #}
+{% if all_moods %}
+<div class="d-flex flex-wrap gap-2 mb-4 align-items-center">
+    <span class="small fw-semibold text-muted me-1">Filter:</span>
+    <a href="{% url 'reading:highlights' %}" class="dl-genre-pill {% if not mood_filter %}active{% endif %} text-decoration-none">All</a>
+    {% for mood in all_moods %}
+        <a href="?mood={{ mood|urlencode }}" class="dl-genre-pill {% if mood_filter|lower == mood|lower %}active{% endif %} text-decoration-none">#{{ mood }}</a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{# ── Board ── #}
+{% if highlights %}
+    <div class="row g-3 row-cols-1 row-cols-md-2 row-cols-xl-3">
+        {% for hl in highlights %}
+        <div class="col">
+            <div class="dl-card papr-quote-card papr-quote-{{ hl.color }} p-3 h-100 d-flex flex-column position-relative">
+
+                {# Top row: mood tag + page + delete #}
+                <div class="d-flex justify-content-between align-items-start mb-2 gap-2">
+                    <div class="d-flex flex-wrap gap-1">
+                        {% if hl.mood_tag %}
+                            <span class="badge dl-badge-category">#{{ hl.mood_tag }}</span>
+                        {% endif %}
+                        {% if hl.page_number %}
+                            <span class="badge" style="background:var(--dl-card);color:var(--dl-muted);border:1px solid var(--dl-border);">p.{{ hl.page_number }}</span>
+                        {% endif %}
+                    </div>
+                    <form method="post" action="{% url 'reading:delete_highlight' hl.highlight_id %}" class="papr-card-actions">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-link text-muted p-0 lh-1" title="Remove"
+                                onclick="return confirm('Remove this highlight?')">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </form>
+                </div>
+
+                {# Quote #}
+                <blockquote class="dl-serif flex-grow-1 mb-2" style="font-size:0.95rem;line-height:1.55;">
+                    &ldquo;{{ hl.quote_text }}&rdquo;
+                </blockquote>
+
+                {# Personal note #}
+                {% if hl.note %}
+                <p class="small text-muted mb-2 d-flex gap-1">
+                    <i class="bi bi-chat-left-text flex-shrink-0 mt-1"></i>
+                    <span>{{ hl.note }}</span>
+                </p>
+                {% endif %}
+
+                {# Footer: book link + open #}
+                <div class="pt-2 border-top d-flex justify-content-between align-items-center small"
+                     style="border-color:var(--dl-border)!important;">
+                    <a href="{% url 'library:book_detail' hl.book.book_id %}"
+                       class="fw-semibold text-decoration-none" style="color:var(--dl-text);">
+                        {{ hl.book.title|truncatechars:30 }}
+                    </a>
+                    {% if hl.book.pdf_file or hl.book.external_reading_url %}
+                        <a href="{% url 'library:read_book' hl.book.book_id %}"
+                           class="text-decoration-none small" style="color:var(--dl-secondary);">
+                            Read &rarr;
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="dl-card p-5 text-center">
+        <i class="bi bi-journals fs-1 d-block mb-3" style="color:var(--dl-muted);"></i>
+        <h2 class="h5 fw-bold mb-2">Your Mood Board is empty</h2>
+        <p class="text-muted small mb-4">Pin a quote from any book you're reading and it will appear here.</p>
+        <button class="btn btn-dl-primary" data-bs-toggle="collapse" data-bs-target="#addHighlightPanel">
+            <i class="bi bi-plus-lg me-1"></i>Add your first highlight
+        </button>
+    </div>
+{% endif %}
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const select = document.getElementById('mbBookSelect');
-    const form = document.getElementById('moodboardQuickAddForm');
+    const form   = document.getElementById('moodboardQuickAddForm');
     if (select && form) {
-        const updateAction = () => { if (select.value) form.action = select.value; };
-        select.addEventListener('change', updateAction);
         form.addEventListener('submit', (e) => {
-            if (!select.value) { e.preventDefault(); select.focus(); }
-            else { form.action = select.value; }
+            if (!select.value) { e.preventDefault(); select.focus(); return; }
+            form.action = select.value;
         });
     }
+
+    // Auto-open panel if there are no highlights yet
+    {% if not highlights %}
+    const panel = document.getElementById('addHighlightPanel');
+    if (panel && window.bootstrap) {
+        bootstrap.Collapse.getOrCreateInstance(panel).show();
+    }
+    {% endif %}
 });
 </script>
 {% endblock %}

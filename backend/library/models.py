@@ -22,6 +22,11 @@ class Author(models.Model):
     class Meta:
         db_table = 'authors'
         ordering = ['author_name']
+        indexes = [
+            # BCNF: author_name is a superkey candidate — index for name-based lookups
+            models.Index(fields=['author_name'], name='idx_author_name'),
+            models.Index(fields=['birth_year'], name='idx_author_birth_year'),
+        ]
         constraints = [
             models.CheckConstraint(
                 condition=Q(birth_year__isnull=True) | (Q(birth_year__gte=-3000) & Q(birth_year__lte=2100)),

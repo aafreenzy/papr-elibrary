@@ -157,7 +157,12 @@ def google_login_view(request):
 
     state = secrets.token_urlsafe(24)
     request.session['google_oauth_state'] = state
-    redirect_uri = settings.GOOGLE_OAUTH_REDIRECT_URI or request.build_absolute_uri(reverse('accounts:google_callback'))
+    # Build redirect_uri: use explicit setting, or auto-build from request
+    # Must exactly match what's registered in Google Console
+    redirect_uri = (
+        settings.GOOGLE_OAUTH_REDIRECT_URI
+        or request.build_absolute_uri(reverse('accounts:google_callback'))
+    )
     params = urlencode({
         'client_id': client_id,
         'redirect_uri': redirect_uri,

@@ -728,3 +728,121 @@ footer.dl-footer {
 [data-theme="dark"] .form-label {
     color: #C8C4BB;
 }
+
+/* =====================================================================
+   GENRE / CATEGORY CHECKBOX PILLS
+   ===================================================================== */
+
+.papr-genre-check {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.6rem;
+    border: 1.5px solid var(--dl-border);
+    background-color: var(--dl-surface);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--dl-text);
+    min-height: 52px;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    width: 100%;
+    user-select: none;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+.papr-genre-check input[type="checkbox"] {
+    width: 1.2em;
+    height: 1.2em;
+    flex-shrink: 0;
+    accent-color: var(--dl-secondary);
+    cursor: pointer;
+    margin: 0;
+    border-radius: 4px;
+}
+
+.papr-genre-check:hover {
+    border-color: var(--dl-secondary);
+    background-color: rgba(127, 168, 147, 0.06);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+
+/* Selected state — teal border + light teal tint, matching the reference image */
+.papr-genre-check:has(input:checked) {
+    border-color: var(--dl-secondary);
+    border-width: 2px;
+    background-color: rgba(127, 168, 147, 0.12);
+    box-shadow: 0 2px 8px rgba(127, 168, 147, 0.18);
+}
+
+[data-theme="dark"] .papr-genre-check {
+    background-color: #22252A;
+    border-color: #3A3F48;
+    color: #ECE8DF;
+}
+
+[data-theme="dark"] .papr-genre-check:hover {
+    border-color: var(--dl-secondary);
+    background-color: rgba(127, 168, 147, 0.10);
+}
+
+[data-theme="dark"] .papr-genre-check:has(input:checked) {
+    border-color: var(--dl-secondary);
+    border-width: 2px;
+    background-color: rgba(127, 168, 147, 0.18);
+}
+
+/* =====================================================================
+   MOOD BOARD — COLOR SWATCHES
+   ===================================================================== */
+
+.papr-color-swatch {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.3rem;
+    cursor: pointer;
+}
+
+.papr-color-swatch input[type="radio"] {
+    display: none;
+}
+
+.papr-color-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    display: block;
+}
+
+.papr-color-swatch input:checked + .papr-color-dot {
+    border-color: var(--dl-text);
+    transform: scale(1.25);
+}
+
+.papr-color-swatch:hover .papr-color-dot {
+    transform: scale(1.15);
+}
+
+.papr-color-dot-amber  { background-color: #D4956A; }
+.papr-color-dot-sage   { background-color: #5B8C75; }
+.papr-color-dot-rose   { background-color: #C77D8A; }
+.papr-color-dot-slate  { background-color: #6B7B8C; }
+
+.papr-color-label {
+    font-size: 0.7rem;
+    color: var(--dl-muted);
+    white-space: nowrap;
+}
+
+/* Mood board card action reveal on hover */
+.papr-quote-card .papr-card-actions {
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.papr-quote-card:hover .papr-card-actions {
+    opacity: 1;
+}

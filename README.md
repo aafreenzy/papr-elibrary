@@ -16,7 +16,7 @@
 
 <br/>
 
-**B.Tech CSE — DBMS Mini Project** · Full-stack digital library with hybrid AI recommendations, secure PDF management, and a fully normalized relational database.
+**DBMS Mini Project** · Full-stack digital library with hybrid AI recommendations, secure PDF management, and a fully normalized relational database.
 
 </div>
 
@@ -469,6 +469,6 @@ python manage.py test tests -v 2
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f3460,50:16213e,100:1a1a2e&height=100&section=footer" width="100%"/>
 
-Made with ❤️ for B.Tech CSE DBMS · [aafreenzy](https://github.com/aafreenzy)
+Made by Aafreen Khan as the DBMS Mini Project · [aafreenzy](https://github.com/aafreenzy)
 
 </div>

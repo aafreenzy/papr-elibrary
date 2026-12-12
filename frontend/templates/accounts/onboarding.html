@@ -19,9 +19,9 @@
                     <div class="row g-2">
                         {% for checkbox in interests_form.categories %}
                             <div class="col-sm-6 col-md-4">
-                                <label class="d-flex align-items-center gap-2 p-2 rounded border" style="border-color: var(--dl-border) !important; cursor: pointer;">
+                                <label class="papr-genre-check">
                                     {{ checkbox.tag }}
-                                    <span class="small">{{ checkbox.choice_label }}</span>
+                                    <span>{{ checkbox.choice_label }}</span>
                                 </label>
                             </div>
                         {% endfor %}

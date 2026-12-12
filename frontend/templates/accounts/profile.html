@@ -14,7 +14,9 @@
                 </div>
             {% endif %}
             <h2 class="h5 fw-bold mb-1">{{ profile.full_name|default:user.username }}</h2>
-            <p class="text-muted small mb-2">@{{ user.username }} &middot; {{ user.email }}</p>
+            <p class="text-muted small mb-2">
+                {% if user.username != user.email %}@{{ user.username }} &middot; {% endif %}{{ user.email }}
+            </p>
             <span class="badge {% if user.is_library_admin %}bg-dark{% else %}dl-badge-category{% endif %} px-3 py-2">
                 {{ user.get_role_display }}
             </span>
@@ -65,9 +67,9 @@
                 <div class="row g-2 mb-4">
                     {% for checkbox in interests_form.categories %}
                         <div class="col-sm-6 col-md-4">
-                            <label class="form-check p-2 border rounded d-flex align-items-center gap-2 cursor-pointer" style="background-color: var(--dl-card-soft); border-color: var(--dl-border) !important;">
+                            <label class="papr-genre-check">
                                 {{ checkbox.tag }}
-                                <span class="small fw-medium">{{ checkbox.choice_label }}</span>
+                                <span>{{ checkbox.choice_label }}</span>
                             </label>
                         </div>
                     {% empty %}
