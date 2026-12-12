@@ -30,9 +30,14 @@
                 <span class="dl-brand-text">papr<span class="dl-brand-dot">.</span></span>
                 <span class="d-none dl-collapsed-mark dl-serif fw-bold fs-4">p<span class="dl-brand-dot">.</span></span>
             </a>
-            <button type="button" id="sidebarToggle" class="btn btn-sm btn-outline-secondary border-0" title="Collapse sidebar" aria-label="Toggle sidebar">
-                <i class="bi bi-layout-sidebar-inset"></i>
-            </button>
+            <div class="d-flex align-items-center gap-1">
+                <button type="button" id="themeToggle" class="btn btn-sm btn-outline-secondary border-0" title="Toggle Dark / Light Mode" aria-label="Toggle theme">
+                    <i class="bi bi-moon-stars" id="themeIcon"></i>
+                </button>
+                <button type="button" id="sidebarToggle" class="btn btn-sm btn-outline-secondary border-0" title="Collapse sidebar" aria-label="Toggle sidebar">
+                    <i class="bi bi-layout-sidebar-inset"></i>
+                </button>
+            </div>
         </div>
 
         <div class="dl-nav-label">Discover</div>
@@ -49,9 +54,11 @@
             <i class="bi bi-diagram-3"></i><span class="dl-side-text">Book Matcher</span>
         </a>
         {% if user.is_authenticated %}
-            <a class="dl-side-link {% if request.resolver_match.url_name == 'api_import' %}active{% endif %}" href="{% url 'library:api_import' %}" title="Import Books">
+        {% if user.is_library_admin %}
+        <a class="dl-side-link {% if request.resolver_match.url_name == 'api_import' %}active{% endif %}" href="{% url 'library:api_import' %}" title="Import Books">
                 <i class="bi bi-cloud-arrow-down"></i><span class="dl-side-text">Import Books</span>
             </a>
+        {% endif %}
             <a class="dl-side-link {% if request.resolver_match.url_name == 'user_upload_pdf' %}active{% endif %}" href="{% url 'library:user_upload_pdf' %}" title="Upload My PDF">
                 <i class="bi bi-file-earmark-arrow-up"></i><span class="dl-side-text">Upload PDF</span>
             </a>
@@ -85,9 +92,6 @@
         {% endif %}
 
         <div class="mt-auto pt-3 border-top" style="border-color: var(--dl-border) !important;">
-            <button type="button" id="themeToggle" class="dl-side-link w-100 border-0 bg-transparent mb-1" title="Toggle Paper / Dark Mode">
-                <i class="bi bi-moon-stars" id="themeIcon"></i><span class="dl-side-text" id="themeLabel">Dark Mode</span>
-            </button>
             {% if user.is_authenticated %}
                 <a class="dl-side-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' %}" title="Profile &amp; Settings">
                     <i class="bi bi-person-circle"></i>
@@ -120,7 +124,9 @@
             <a class="dl-side-link" href="{% url 'recommendations:for_you' %}"><i class="bi bi-stars"></i>{% if user.is_authenticated %}For You{% else %}Taste Matcher{% endif %}</a>
             <a class="dl-side-link" href="{% url 'recommendations:book_matcher' %}"><i class="bi bi-diagram-3"></i>Book Matcher</a>
             {% if user.is_authenticated %}
+                {% if user.is_library_admin %}
                 <a class="dl-side-link" href="{% url 'library:api_import' %}"><i class="bi bi-cloud-arrow-down"></i>Import Books</a>
+                {% endif %}
                 <a class="dl-side-link" href="{% url 'library:user_upload_pdf' %}"><i class="bi bi-file-earmark-arrow-up"></i>Upload PDF</a>
                 <a class="dl-side-link" href="{% url 'dashboard:user_dashboard' %}"><i class="bi bi-grid"></i>Dashboard</a>
                 <a class="dl-side-link" href="{% url 'reading:lists' %}"><i class="bi bi-bookmark-heart"></i>Reading Lists</a>
@@ -150,8 +156,8 @@
         <header class="dl-mobile-bar d-lg-none px-3 py-2 d-flex justify-content-between align-items-center sticky-top">
             <a class="dl-brand fs-4" href="{% url 'core:landing' %}">papr<span class="dl-brand-dot">.</span></a>
             <div class="d-flex align-items-center gap-2">
-                <button type="button" id="mobileThemeToggle" class="btn btn-sm btn-outline-secondary" aria-label="Toggle theme">
-                    <i class="bi bi-moon-stars"></i>
+                <button type="button" id="mobileThemeToggle" class="btn btn-sm btn-outline-secondary" aria-label="Toggle theme" title="Toggle Dark / Light Mode">
+                    <i class="bi bi-moon-stars" id="mobileThemeIcon"></i>
                 </button>
                 <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open menu">
                     <i class="bi bi-list fs-5"></i>
