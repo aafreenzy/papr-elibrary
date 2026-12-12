@@ -16,7 +16,8 @@
                 {% csrf_token %}
                 <div class="mb-4">
                     <label class="form-label fw-semibold mb-2">Choose Favorite Genres</label>
-                    <div class="row g-2">
+                    <div class="papr-genre-grid-wrap">
+                        <div class="row g-2">
                         {% for checkbox in interests_form.categories %}
                             <div class="col-sm-6 col-md-4">
                                 <label class="papr-genre-check">
@@ -25,6 +26,7 @@
                                 </label>
                             </div>
                         {% endfor %}
+                        </div>
                     </div>
                 </div>
 

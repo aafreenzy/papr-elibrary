@@ -733,64 +733,84 @@ footer.dl-footer {
    GENRE / CATEGORY CHECKBOX PILLS
    ===================================================================== */
 
+/* Outer box enclosing all genre pills — slightly darker/warmer than page bg */
+.papr-genre-grid-wrap {
+    background-color: #EDE5D8;
+    border: 1px solid var(--dl-border);
+    border-radius: 1rem;
+    padding: 1.1rem 1rem;
+}
+
+[data-theme="dark"] .papr-genre-grid-wrap {
+    background-color: #1A1D22;
+    border-color: #2C3038;
+}
+
+/* Individual pill — WHITE / lighter than the container */
 .papr-genre-check {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    border-radius: 0.6rem;
-    border: 1.5px solid var(--dl-border);
-    background-color: var(--dl-surface);
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.55rem;
+    border: 1.5px solid #D0C8BB;
+    background-color: #FFFFFF;
     cursor: pointer;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     font-weight: 500;
-    color: var(--dl-text);
-    min-height: 52px;
+    color: #252923;
+    min-height: 48px;
     transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     width: 100%;
     user-select: none;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
 }
 
 .papr-genre-check input[type="checkbox"] {
-    width: 1.2em;
-    height: 1.2em;
+    width: 1.15em;
+    height: 1.15em;
     flex-shrink: 0;
-    accent-color: var(--dl-secondary);
+    accent-color: #34483D;
     cursor: pointer;
     margin: 0;
-    border-radius: 4px;
+    border-radius: 3px;
 }
 
 .papr-genre-check:hover {
-    border-color: var(--dl-secondary);
-    background-color: rgba(127, 168, 147, 0.06);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+    border-color: #7FA893;
+    background-color: #F5FAF7;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
 }
 
-/* Selected state — teal border + light teal tint, matching the reference image */
+/* Selected — teal tint background + teal border, like reference image */
 .papr-genre-check:has(input:checked) {
-    border-color: var(--dl-secondary);
+    border-color: #34483D;
     border-width: 2px;
-    background-color: rgba(127, 168, 147, 0.12);
-    box-shadow: 0 2px 8px rgba(127, 168, 147, 0.18);
+    background-color: rgba(91, 140, 117, 0.13);
+    color: #1E2F27;
 }
 
+/* Dark mode */
 [data-theme="dark"] .papr-genre-check {
-    background-color: #22252A;
+    background-color: #2A2E36;
     border-color: #3A3F48;
     color: #ECE8DF;
 }
 
+[data-theme="dark"] .papr-genre-check input[type="checkbox"] {
+    accent-color: var(--dl-secondary);
+}
+
 [data-theme="dark"] .papr-genre-check:hover {
     border-color: var(--dl-secondary);
-    background-color: rgba(127, 168, 147, 0.10);
+    background-color: #313640;
 }
 
 [data-theme="dark"] .papr-genre-check:has(input:checked) {
     border-color: var(--dl-secondary);
     border-width: 2px;
-    background-color: rgba(127, 168, 147, 0.18);
+    background-color: rgba(127, 168, 147, 0.20);
+    color: #ECE8DF;
 }
 
 /* =====================================================================
